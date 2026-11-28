@@ -16,6 +16,10 @@ export default defineConfig({
   schema: 'prisma/schema.prisma',
   migrations: {
     path: 'prisma/migrations',
+    // Development-only, local-only seed: run explicitly with `npm run db:seed`.
+    // Prisma 7 never runs it on its own (not on migrate dev/reset/deploy), and
+    // prisma/seed-guard.ts refuses non-local hosts, production and CI.
+    seed: 'tsx prisma/seed.ts',
   },
   ...(migrationUrl ? { datasource: { url: migrationUrl } } : {}),
 });

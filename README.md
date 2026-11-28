@@ -17,12 +17,14 @@ built per `PRD.md` and `ARCHITECTURE.md`. Progress is tracked in `TODO.md`.
 ```
 prisma/schema.prisma      Data model — tables are added phase by phase (see ARCHITECTURE.md "Data model")
 prisma/migrations/        Prisma Migrate history (applied on Vercel by `vercel-build`)
-prisma.config.ts          Prisma CLI config (migration connection URL)
+prisma.config.ts          Prisma CLI config (migration connection URL, dev seed command)
+prisma/seed*.ts           Dev-only seed (`npm run db:seed`): fictional data, local-only guard, entry point
 src/app/                  Pages + route handlers (App Router)
 src/app/api/leads/        POST /api/leads — quote request intake (Phase 1, task 8)
 src/lib/                  Shared server utilities (Prisma client, validation schemas)
 src/generated/prisma/     Generated Prisma client (gitignored, built by `prisma generate`)
 tests/schema/             Schema/migration checks (no database needed)
+tests/seed/               Dev seed guard and wiring checks (no database needed)
 tests/integration/        Tests that need a database (skipped without DATABASE_URL;
                           write tests run only against a local DB or ALLOW_DB_WRITE_TESTS=true)
 .github/workflows/ci.yml  CI: validate schema, migrate, typecheck, lint, test, build
@@ -67,6 +69,7 @@ docker run -d --name junk-removal-postgres -p 127.0.0.1:5433:5432 \
 | `npm test` | Vitest; DB integration tests run only when `DATABASE_URL` is set |
 | `npm run prisma:migrate` | Create/apply a dev migration |
 | `npm run prisma:studio` | Browse the database |
+| `npm run db:seed` | Development only: upserts one fictional BusinessProfile. Needs the Docker "Local Postgres" setup above: it refuses every host except localhost/127.0.0.1 (so a Neon branch is refused on purpose), production and CI, refuses a database that already has other business profiles, and is never part of build or CI |
 
 ## Deployment (Vercel + Neon)
 1. Push this repo to GitHub and import it as a Vercel project (framework: Next.js).

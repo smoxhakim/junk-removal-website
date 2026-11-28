@@ -18,7 +18,8 @@
     "prisma:generate": "prisma generate",
     "prisma:validate": "prisma validate",
     "prisma:migrate": "prisma migrate dev",
-    "prisma:studio": "prisma studio"
+    "prisma:studio": "prisma studio",
+    "db:seed": "prisma db seed"
   },
   "dependencies": {
     "@hookform/resolvers": "5.9.2",
@@ -45,6 +46,7 @@
     "postcss": "8.5.33",
     "prisma": "7.10.1",
     "tailwindcss": "3.4.19",
+    "tsx": "4.23.15",
     "typescript": "5.9.3",
     "vitest": "4.1.12"
   },

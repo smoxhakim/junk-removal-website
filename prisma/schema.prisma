@@ -123,7 +123,7 @@ enum LeadSource {
   direct_mail
 }
 
-/// A quote request (lead). Phone + ZIP are the hard requirements; whether the
+/// A quote request (lead). Name, phone and ZIP are the hard requirements; whether the
 /// form also requires email/address is decided by the quote form (task 8).
 model QuoteRequest {
   id                String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
