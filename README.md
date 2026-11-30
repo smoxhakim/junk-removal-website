@@ -18,7 +18,8 @@ built per `PRD.md` and `ARCHITECTURE.md`. Progress is tracked in `TODO.md`.
 prisma/schema.prisma      Data model — tables are added phase by phase (see ARCHITECTURE.md "Data model")
 prisma/migrations/        Prisma Migrate history (applied on Vercel by `vercel-build`)
 prisma.config.ts          Prisma CLI config (migration connection URL, dev seed command)
-prisma/seed*.ts           Dev-only seed (`npm run db:seed`): fictional data, local-only guard, entry point
+prisma/seed*.ts           Dev-only seed (`npm run db:seed`): fictional data, local-only guard, database
+                          writes (refuse-or-upsert, one transaction), entry point
 DESIGN.md                 Design system spec (tokens, fonts, layout, components, motion)
 src/app/                  Pages + route handlers (App Router)
 src/app/layout.tsx        Shared layout: skip link, header, footer, mobile call bar; reads the
@@ -96,7 +97,7 @@ docker run -d --name junk-removal-postgres -p 127.0.0.1:5433:5432 \
 | `npm test` | Vitest; DB integration tests run only when `DATABASE_URL` is set |
 | `npm run prisma:migrate` | Create/apply a dev migration |
 | `npm run prisma:studio` | Browse the database |
-| `npm run db:seed` | Development only: upserts one fictional BusinessProfile. Needs the Docker "Local Postgres" setup above: it refuses every host except localhost/127.0.0.1 (so a Neon branch is refused on purpose), production and CI, refuses a database that already has other business profiles, and is never part of build or CI |
+| `npm run db:seed` | Development only: upserts one fictional BusinessProfile, the six PRD service types (name, slug, one-line description) and eight real Greater Boston towns as **placeholder coverage** (the owner has not confirmed which towns are served), in one transaction. Needs the Docker "Local Postgres" setup above: it refuses every host except localhost/127.0.0.1 (so a Neon branch is refused on purpose), production and CI, refuses (writing nothing) a database whose BusinessProfile, Service or ServiceArea tables hold rows it did not write, and is never part of build or CI |
 
 ## Deployment (Vercel + Neon)
 1. Push this repo to GitHub and import it as a Vercel project (framework: Next.js).
