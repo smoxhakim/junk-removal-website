@@ -5,7 +5,7 @@ built per `PRD.md` and `ARCHITECTURE.md`. Progress is tracked in `TODO.md`.
 
 ## Stack
 - Next.js 16 (App Router) + React 19 + TypeScript
-- Tailwind CSS 3.4 (+ shadcn/ui components from the design-system task)
+- Tailwind CSS 3.4 + shadcn/ui (Tailwind 3 setup), styled to `DESIGN.md`
 - Prisma 7 + PostgreSQL on Neon (node-postgres driver adapter)
 - React Hook Form + Zod
 - Resend (email), Upstash Redis (rate limiting)
@@ -17,15 +17,37 @@ built per `PRD.md` and `ARCHITECTURE.md`. Progress is tracked in `TODO.md`.
 ```
 prisma/schema.prisma      Data model — tables are added phase by phase (see ARCHITECTURE.md "Data model")
 prisma/migrations/        Prisma Migrate history (applied on Vercel by `vercel-build`)
-prisma.config.ts          Prisma CLI config (migration connection URL)
+prisma.config.ts          Prisma CLI config (migration connection URL, dev seed command)
+prisma/seed*.ts           Dev-only seed (`npm run db:seed`): fictional data, local-only guard, entry point
+DESIGN.md                 Design system spec (tokens, fonts, layout, components, motion)
 src/app/                  Pages + route handlers (App Router)
+src/app/layout.tsx        Shared layout: skip link, header, footer, mobile call bar; reads the
+                          BusinessProfile at build time and revalidates hourly (pages stay static)
+src/app/globals.css       Design tokens (light, dark, data-theme), base styles, brick texture, motion
+src/app/fonts.ts          Bricolage Grotesque + Source Sans 3 via next/font
+src/app/dev/design-system/ /dev/design-system: every component and state in light and dark
+                          (development only: 404 + noindex in production)
 src/app/api/leads/        POST /api/leads — quote request intake (Phase 1, task 8)
-src/lib/                  Shared server utilities (Prisma client, validation schemas)
+src/components/ui/        Base components (shadcn/ui "new-york", Tailwind 3, restyled to DESIGN.md):
+                          button, badge, alert, card, input, textarea, label, field-error
+src/components/site/      Site chrome: header, footer, call bar, wordmark, nav and phone links
+src/components/           Layout and design pieces: container, section, photo-slot,
+                          brick-background, reveal
+src/lib/                  Shared server utilities (Prisma client, validation schemas,
+                          business-profile and navigation loaders, `cn`)
 src/generated/prisma/     Generated Prisma client (gitignored, built by `prisma generate`)
+components.json           shadcn/ui config for Tailwind 3: add components with
+                          `npx shadcn@4.23.1 add <name>`; never run `shadcn init` (it writes Tailwind v4 CSS).
+                          Added components use shadcn token names (foreground, ring, popover,
+                          muted-foreground...) that do not exist here: restyle them to DESIGN.md
+                          tokens before use. `accent` here is brick, for small marks only.
+scripts/check-static-routes.mjs  Fails if a public page stops being prerendered (run after a build)
+tests/design/             Tokens and WCAG contrast checked against DESIGN.md
 tests/schema/             Schema/migration checks (no database needed)
+tests/seed/               Dev seed guard and wiring checks (no database needed)
 tests/integration/        Tests that need a database (skipped without DATABASE_URL;
                           write tests run only against a local DB or ALLOW_DB_WRITE_TESTS=true)
-.github/workflows/ci.yml  CI: validate schema, migrate, typecheck, lint, test, build
+.github/workflows/ci.yml  CI: validate schema, migrate, typecheck, lint, test, build, static-route check
 ```
 
 ## Requirements
@@ -60,13 +82,15 @@ docker run -d --name junk-removal-postgres -p 127.0.0.1:5433:5432 \
 | Script | What it does |
 |---|---|
 | `npm run dev` | Dev server |
-| `npm run build` | `prisma generate` + production build (`DATABASE_URL` is needed once pages read the database at build time) |
+| `npm run build` | `prisma generate` + production build. Needs `DATABASE_URL` and a reachable database every time: the root layout reads the business profile and services at build time |
 | `npm run vercel-build` | Used by Vercel: generate + `prisma migrate deploy` + build |
+| `npm run check:static` | After a build: fails unless `/`, `/service-areas` and `/contact` are prerendered with ISR, the 404 page stays prerendered, `/services/[slug]` never renders on demand, and `/dev/design-system` is a 404 |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint (Next.js core-web-vitals + TypeScript rules) |
 | `npm test` | Vitest; DB integration tests run only when `DATABASE_URL` is set |
 | `npm run prisma:migrate` | Create/apply a dev migration |
 | `npm run prisma:studio` | Browse the database |
+| `npm run db:seed` | Development only: upserts one fictional BusinessProfile. Needs the Docker "Local Postgres" setup above: it refuses every host except localhost/127.0.0.1 (so a Neon branch is refused on purpose), production and CI, refuses a database that already has other business profiles, and is never part of build or CI |
 
 ## Deployment (Vercel + Neon)
 1. Push this repo to GitHub and import it as a Vercel project (framework: Next.js).

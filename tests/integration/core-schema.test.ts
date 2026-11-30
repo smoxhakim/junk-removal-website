@@ -1,24 +1,14 @@
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
 import { afterAll, describe, expect, it } from 'vitest';
+import { canWriteToDatabase } from './local-db';
 
 // Exercises core schema v1 against a real Postgres: defaults, relations,
 // unique constraints and delete rules.
 //
 // These tests WRITE rows (and clean them up). To make sure they can never touch
-// a shared or production database by accident, they only run when DATABASE_URL
-// points at a local host, or when ALLOW_DB_WRITE_TESTS=true is set explicitly.
-
-function canWriteToDatabase(): boolean {
-  const url = process.env.DATABASE_URL;
-  if (!url) return false;
-  if (process.env.ALLOW_DB_WRITE_TESTS === 'true') return true;
-  try {
-    return ['localhost', '127.0.0.1', '[::1]'].includes(new URL(url).hostname);
-  } catch {
-    return false;
-  }
-}
+// a shared or production database by accident, they only run against a local
+// database (see ./local-db.ts).
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const run = `t2-${randomUUID().slice(0, 8)}`;

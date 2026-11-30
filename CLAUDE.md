@@ -7,6 +7,11 @@
 **No fake data**
 - No fake data and no fake success responses in production code paths.
 - Business facts the owner has not supplied (phone, address, license, reviews, prices) are never invented. Use clearly marked placeholders driven from the database or config.
+- Outside test fixtures, the dev seed (`npm run db:seed`) is the only place fictional business data lives. It is local-only, and all its values are replaced when the owner supplies real ones.
+
+**Design system**
+- Read DESIGN.md before any visual or UI work. It is the spec for tokens, fonts, layout, components and motion; `/dev/design-system` (dev server only) shows the built system.
+- When existing code does not match DESIGN.md, flag it in your report instead of copying it or silently fixing it outside the task.
 
 **Git workflow**
 - One feature branch per task, created from the latest `origin/main`.
@@ -29,6 +34,7 @@
 - Allowed: `/plan-eng-review` (before large tasks), `/design-consultation` and `/plan-design-review` (design work), `/review` (before committing), `/qa-only` and `/browse` (checking pages in a real browser).
 - Forbidden in this repo: `/ship` (Claude Code built-in), `/gstack-ship` (gstack), `/land-and-deploy`, `/setup-deploy`, `/canary`, and any skill or command that opens a PR, merges or deploys.
 - `/qa` is not used because it commits fixes on its own; use `/qa-only` and report.
+- `/browse` and `/qa-only` are used only against the local dev server (http://localhost:3000 or http://127.0.0.1:3000), never against any other site, and never to sign in anywhere. If `/browse` requires opening the Aside app, ask the owner first.
 - Any gstack skill not listed as Allowed is not used (this includes `/design-review`, which also commits fixes on its own).
 - gstack's skill-routing hook may suggest skills; a suggestion never overrides this allow-list.
 
