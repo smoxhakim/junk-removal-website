@@ -63,3 +63,7 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+      # Public pages must stay prerendered (static/ISR); see scripts/check-static-routes.mjs.
+      - name: Static route check
+        run: npm run check:static

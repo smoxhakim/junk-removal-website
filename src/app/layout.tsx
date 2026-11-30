@@ -1,9 +1,13 @@
 import type { Metadata } from 'next';
+import { CallBar } from '@/components/site/call-bar';
+import { SiteFooter } from '@/components/site/site-footer';
+import { SiteHeader } from '@/components/site/site-header';
+import { getBusinessProfile } from '@/lib/business-profile';
+import { getActiveServices } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 import { bodyFont, displayFont } from './fonts';
 import './globals.css';
 
-// TODO: swap in real header/footer/sticky-call-bar components (roadmap Phase 1 step 3)
 // TODO: wrap with GA4 provider + experiment-assignment provider (Phase 6)
 
 export const metadata: Metadata = {
@@ -12,14 +16,32 @@ export const metadata: Metadata = {
   // TODO: add OpenGraph, canonical, and default JSON-LD
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+// Business details and services are read from the database at build time and
+// refreshed hourly (ISR), so public pages stay static. Do not call request-time
+// APIs (cookies, headers, searchParams) here: every route would turn dynamic
+// (scripts/check-static-routes.mjs fails CI if that happens).
+export const revalidate = 3600;
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const [contact, services] = await Promise.all([getBusinessProfile(), getActiveServices()]);
+
   return (
-    <html lang="en" className={cn(displayFont.variable, bodyFont.variable)}>
-      <body>
-        {/* TODO: <SiteHeader /> */}
-        <main>{children}</main>
-        {/* TODO: <StickyCallBar /> */}
-        {/* TODO: <SiteFooter /> */}
+    // max-lg:scroll-pb-20 keeps keyboard-focused elements clear of the sticky call bar (WCAG 2.4.11).
+    <html lang="en" className={cn(displayFont.variable, bodyFont.variable, 'max-lg:scroll-pb-20')}>
+      {/* Full-height column: on short pages the footer and the mobile call bar still reach the bottom of the screen. */}
+      <body className="flex min-h-dvh flex-col">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-md focus:top-md focus:z-50 focus:inline-flex focus:min-h-touch focus:items-center focus:rounded-md focus:bg-surface focus:px-md focus:shadow-float"
+        >
+          Skip to main content
+        </a>
+        <SiteHeader contact={contact} services={services} />
+        <main id="main-content" tabIndex={-1} className="flex-1">
+          {children}
+        </main>
+        <SiteFooter contact={contact} services={services} />
+        <CallBar contact={contact} />
       </body>
     </html>
   );
