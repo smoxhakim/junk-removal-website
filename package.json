@@ -15,6 +15,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check:static": "node scripts/check-static-routes.mjs",
+    "check:layout-cache": "node scripts/check-layout-cache.mjs",
     "postinstall": "prisma generate",
     "prisma:generate": "prisma generate",
     "prisma:validate": "prisma validate",

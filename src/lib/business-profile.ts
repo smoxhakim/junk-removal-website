@@ -1,6 +1,6 @@
-import { cache } from 'react';
 import { z } from 'zod';
 import type { BusinessProfile, PrismaClient } from '@/generated/prisma/client';
+import { CACHE_TAGS, cachedRead } from '@/lib/cached-read';
 import { prisma } from '@/lib/prisma';
 import type { BusinessContact, HoursGroup } from '@/lib/site';
 
@@ -188,13 +188,18 @@ export function toBusinessContact(row: ProfileFields): BusinessContact {
   return { name, phone, email, address, hours: parseHours(row.hours) };
 }
 
-type ProfileReader = { businessProfile: Pick<PrismaClient['businessProfile'], 'findFirst'> };
+export type ProfileReader = { businessProfile: Pick<PrismaClient['businessProfile'], 'findFirst'> };
+
+/**
+ * The business's first location: the oldest row, with id breaking ties so the
+ * same row wins on every build/revalidation. Every BusinessProfile read uses it.
+ */
+export const PROFILE_ORDER = [{ createdAt: 'asc' as const }, { id: 'asc' as const }];
 
 /** The oldest BusinessProfile row (the business's first location), or null when there is none. */
 export async function findBusinessProfile(db: ProfileReader): Promise<BusinessContact | null> {
   const row = await db.businessProfile.findFirst({
-    // id breaks ties so the same row wins on every build/revalidation.
-    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    orderBy: PROFILE_ORDER,
     select: { name: true, phone: true, email: true, address: true, city: true, state: true, zip: true, hours: true },
   });
   if (!row) {
@@ -204,5 +209,7 @@ export async function findBusinessProfile(db: ProfileReader): Promise<BusinessCo
   return toBusinessContact(row);
 }
 
-/** One query per render, shared by the layout and pages. */
-export const getBusinessProfile = cache(() => findBusinessProfile(prisma));
+/** Cached (data cache, hourly, tag "business-profile"): shared by the layout and pages. */
+export const getBusinessProfile = cachedRead('business-profile', CACHE_TAGS.businessProfile, () =>
+  findBusinessProfile(prisma),
+);

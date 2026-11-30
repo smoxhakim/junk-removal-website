@@ -1,5 +1,6 @@
 import { cache } from 'react';
 import type { PrismaClient } from '@/generated/prisma/client';
+import { CACHE_TAGS, cachedRead } from '@/lib/cached-read';
 import { prisma } from '@/lib/prisma';
 import { SERVICE_PAGES_LIVE, type NavItem } from '@/lib/site';
 
@@ -18,10 +19,13 @@ export async function findActiveServices(db: ServiceReader): Promise<NavItem[]> 
   return rows.map((row) => ({ href: `/services/${row.slug}`, label: row.name }));
 }
 
+const readActiveServices = cachedRead('nav-services', CACHE_TAGS.services, () => findActiveServices(prisma));
+
 /**
- * One query per render, shared by the layout and pages. Returns no links (and
- * runs no query) until service pages exist: see SERVICE_PAGES_LIVE.
+ * Cached (data cache, hourly, tag "services"): shared by the layout and pages.
+ * Returns no links (and reads nothing) until service pages exist: see
+ * SERVICE_PAGES_LIVE.
  */
 export const getActiveServices = cache(async (): Promise<NavItem[]> =>
-  SERVICE_PAGES_LIVE ? findActiveServices(prisma) : [],
+  SERVICE_PAGES_LIVE ? readActiveServices() : [],
 );

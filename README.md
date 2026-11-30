@@ -23,6 +23,8 @@ DESIGN.md                 Design system spec (tokens, fonts, layout, components,
 src/app/                  Pages + route handlers (App Router)
 src/app/layout.tsx        Shared layout: skip link, header, footer, mobile call bar; reads the
                           BusinessProfile at build time and revalidates hourly (pages stay static)
+src/lib/cached-read.ts    Every public-page database read goes through Next's data cache (hourly,
+                          tags `business-profile`, `services`, `service-areas` for revalidateTag)
 src/app/globals.css       Design tokens (light, dark, data-theme), base styles, brick texture, motion
 src/app/fonts.ts          Bricolage Grotesque + Source Sans 3 via next/font
 src/app/dev/design-system/ /dev/design-system: every component and state in light and dark
@@ -42,12 +44,15 @@ components.json           shadcn/ui config for Tailwind 3: add components with
                           muted-foreground...) that do not exist here: restyle them to DESIGN.md
                           tokens before use. `accent` here is brick, for small marks only.
 scripts/check-static-routes.mjs  Fails if a public page stops being prerendered (run after a build)
+scripts/check-layout-cache.mjs   Fails if rendering a page queries the database (run after a build)
+scripts/public-routes.mjs        Public routes both checks cover: add each new public page here
 tests/design/             Tokens and WCAG contrast checked against DESIGN.md
 tests/schema/             Schema/migration checks (no database needed)
 tests/seed/               Dev seed guard and wiring checks (no database needed)
 tests/integration/        Tests that need a database (skipped without DATABASE_URL;
                           write tests run only against a local DB or ALLOW_DB_WRITE_TESTS=true)
-.github/workflows/ci.yml  CI: validate schema, migrate, typecheck, lint, test, build, static-route check
+.github/workflows/ci.yml  CI: validate schema, migrate, typecheck, lint, test, build, static-route and
+                          layout-cache checks
 ```
 
 ## Requirements
@@ -85,6 +90,7 @@ docker run -d --name junk-removal-postgres -p 127.0.0.1:5433:5432 \
 | `npm run build` | `prisma generate` + production build. Needs `DATABASE_URL` and a reachable database every time: the root layout reads the business profile and services at build time |
 | `npm run vercel-build` | Used by Vercel: generate + `prisma migrate deploy` + build |
 | `npm run check:static` | After a build: fails unless `/`, `/service-areas` and `/contact` are prerendered with ISR, the 404 page stays prerendered, `/services/[slug]` never renders on demand, and `/dev/design-system` is a 404 |
+| `npm run check:layout-cache` | After a build: starts a temporary copy of the build with its cached pages removed and the database unreachable, then fails unless every public page and the 404 page render on demand from the data cache (identical to the build's HTML) and POSTs are answered without errors. Never touches `.next` itself |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint (Next.js core-web-vitals + TypeScript rules) |
 | `npm test` | Vitest; DB integration tests run only when `DATABASE_URL` is set |

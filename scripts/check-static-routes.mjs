@@ -9,10 +9,10 @@
 // It also checks that the 404 page (/_not-found) stays prerendered, that
 // /services/[slug] never renders on demand, and that the dev-only
 // /dev/design-system is a 404 in production. Add each new public
-// route to PUBLIC_ROUTES.
+// route to PUBLIC_ROUTES (scripts/public-routes.mjs).
 import { readFileSync } from 'node:fs';
+import { PUBLIC_ROUTES } from './public-routes.mjs';
 
-const PUBLIC_ROUTES = ['/', '/service-areas', '/contact'];
 const MANIFEST = '.next/prerender-manifest.json';
 
 let manifest;
