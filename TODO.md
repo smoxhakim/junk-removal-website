@@ -10,7 +10,9 @@ See ARCHITECTURE.md for full detail per item. Check off as implemented.
   - [ ] Custom domain + SSL (domain not chosen yet)
 - [x] Core schema v1 (BusinessProfile, Service, ServiceArea, QuoteRequest, LeadPhoto)
   - Migration `20261123201047_core_schema_v1` — applied to Postgres 17, catalog + 19 tests verified (2026-11-23)
-- [ ] Design system: layout, header/footer, sticky mobile call bar, base components
+- [x] Design system: layout, header/footer, sticky mobile call bar, base components
+  - DESIGN.md tokens/fonts, shadcn/ui on Tailwind 3, BusinessProfile-driven chrome with placeholder fallback, `/dev/design-system` (404 in production), static-route CI check — typecheck/lint/226 tests (0 skipped)/build/check:static, /qa-only and /review verified (2026-11-30)
+  - Service links stay hidden until Task 5 sets `SERVICE_PAGES_LIVE` in `src/lib/site.ts`
 - [ ] Homepage (hero, services overview, service-area summary, trust signals, CTA)
 - [ ] Service pages (4–6, process steps, pricing guidance, CTA)
 - [ ] Static service-areas page

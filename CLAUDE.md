@@ -9,6 +9,10 @@
 - Business facts the owner has not supplied (phone, address, license, reviews, prices) are never invented. Use clearly marked placeholders driven from the database or config.
 - Outside test fixtures, the dev seed (`npm run db:seed`) is the only place fictional business data lives. It is local-only, and all its values are replaced when the owner supplies real ones.
 
+**Design system**
+- Read DESIGN.md before any visual or UI work. It is the spec for tokens, fonts, layout, components and motion; `/dev/design-system` (dev server only) shows the built system.
+- When existing code does not match DESIGN.md, flag it in your report instead of copying it or silently fixing it outside the task.
+
 **Git workflow**
 - One feature branch per task, created from the latest `origin/main`.
 - Commit and push the branch, report branch, commit hash, changes and verification, then stop and wait for approval.
