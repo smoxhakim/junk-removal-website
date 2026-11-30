@@ -1,0 +1,26 @@
+// Colour tokens shown as swatches on /dev/design-system. tests/design/tokens.test.ts
+// checks this list against DESIGN.md, so a new token cannot be missing here.
+export const COLOR_TOKENS = [
+  'background',
+  'surface',
+  'surface-2',
+  'text',
+  'text-muted',
+  'border',
+  'hairline',
+  'primary',
+  'primary-hover',
+  'on-primary',
+  'primary-tint',
+  'accent',
+  'brick-line',
+  'success',
+  'success-tint',
+  'warning',
+  'warning-tint',
+  'error',
+  'error-tint',
+  'focus',
+  'ink-chip',
+  'on-ink-chip',
+] as const;

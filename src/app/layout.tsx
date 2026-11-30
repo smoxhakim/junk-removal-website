@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { cn } from '@/lib/utils';
+import { bodyFont, displayFont } from './fonts';
 import './globals.css';
 
 // TODO: swap in real header/footer/sticky-call-bar components (roadmap Phase 1 step 3)
@@ -12,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={cn(displayFont.variable, bodyFont.variable)}>
       <body>
         {/* TODO: <SiteHeader /> */}
         <main>{children}</main>

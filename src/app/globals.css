@@ -1,5 +1,195 @@
-/* Global styles. Design tokens and base component styles arrive with the
-   design system (roadmap Phase 1, task 3). */
+/* Global styles for the Brick & Harbor design system. DESIGN.md is the spec:
+   tests/design/tokens.test.ts checks every token below against it. */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ─── Tokens ──────────────────────────────────────────────────────────────────
+   Colours are RGB channels so Tailwind's /alpha modifiers work
+   (tailwind.config.ts maps each name to rgb(var(--name) / <alpha-value>)).
+   Dark mode follows the visitor's OS setting. `data-theme` forces a theme on a
+   subtree; only the dev preview (/dev/design-system) uses it. Components never
+   hardcode colours, so every theme change happens here. */
+@layer base {
+  :root,
+  [data-theme='light'] {
+    color-scheme: light;
+    --background: 243 245 247; /* #F3F5F7 granite */
+    --surface: 255 255 255; /* #FFFFFF */
+    --surface-2: 233 237 241; /* #E9EDF1 */
+    --text: 26 32 41; /* #1A2029 ink */
+    --text-muted: 75 85 99; /* #4B5563 slate */
+    --border: 123 135 148; /* #7B8794 curb: input borders */
+    --hairline: 215 221 228; /* #D7DDE4 */
+    --primary: 35 86 160; /* #2356A0 Commonwealth blue */
+    --primary-hover: 27 67 126; /* #1B437E */
+    --on-primary: 255 255 255; /* #FFFFFF */
+    --primary-tint: 231 238 249; /* #E7EEF9 */
+    --accent: 163 59 39; /* #A33B27 brick: small marks only */
+    --brick-line: 163 59 39; /* #A33B27 */
+    --success: 30 107 58; /* #1E6B3A */
+    --success-tint: 231 244 236; /* #E7F4EC */
+    --warning: 138 83 0; /* #8A5300 */
+    --warning-tint: 255 244 224; /* #FFF4E0 */
+    --error: 180 35 24; /* #B42318 */
+    --error-tint: 253 236 234; /* #FDECEA */
+    --focus: 26 32 41; /* #1A2029 */
+    --ink-chip: 26 32 41; /* #1A2029 */
+    --on-ink-chip: 255 255 255; /* #FFFFFF */
+    --brick-opacity: 0.0775; /* subtle (default) strength, light */
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --background: 17 22 29; /* #11161D */
+      --surface: 25 32 42; /* #19202A */
+      --surface-2: 33 42 54; /* #212A36 */
+      --text: 230 234 240; /* #E6EAF0 */
+      --text-muted: 166 176 189; /* #A6B0BD */
+      --border: 111 123 138; /* #6F7B8A */
+      --hairline: 42 51 64; /* #2A3340 */
+      --primary: 147 180 236; /* #93B4EC */
+      --primary-hover: 173 198 241; /* #ADC6F1 */
+      --on-primary: 13 19 27; /* #0D131B */
+      --primary-tint: 27 37 57; /* #1B2539 */
+      --accent: 232 131 107; /* #E8836B */
+      --brick-line: 244 162 126; /* #F4A27E terracotta */
+      --success: 127 211 154; /* #7FD39A */
+      --success-tint: 22 37 28; /* #16251C */
+      --warning: 242 184 102; /* #F2B866 */
+      --warning-tint: 42 34 21; /* #2A2215 */
+      --error: 240 138 126; /* #F08A7E */
+      --error-tint: 45 26 24; /* #2D1A18 */
+      --focus: 230 234 240; /* #E6EAF0 */
+      --ink-chip: 230 234 240; /* #E6EAF0 */
+      --on-ink-chip: 17 22 29; /* #11161D */
+      --brick-opacity: 0.0725; /* subtle (default) strength, dark */
+    }
+  }
+
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --background: 17 22 29; /* #11161D */
+    --surface: 25 32 42; /* #19202A */
+    --surface-2: 33 42 54; /* #212A36 */
+    --text: 230 234 240; /* #E6EAF0 */
+    --text-muted: 166 176 189; /* #A6B0BD */
+    --border: 111 123 138; /* #6F7B8A */
+    --hairline: 42 51 64; /* #2A3340 */
+    --primary: 147 180 236; /* #93B4EC */
+    --primary-hover: 173 198 241; /* #ADC6F1 */
+    --on-primary: 13 19 27; /* #0D131B */
+    --primary-tint: 27 37 57; /* #1B2539 */
+    --accent: 232 131 107; /* #E8836B */
+    --brick-line: 244 162 126; /* #F4A27E terracotta */
+    --success: 127 211 154; /* #7FD39A */
+    --success-tint: 22 37 28; /* #16251C */
+    --warning: 242 184 102; /* #F2B866 */
+    --warning-tint: 42 34 21; /* #2A2215 */
+    --error: 240 138 126; /* #F08A7E */
+    --error-tint: 45 26 24; /* #2D1A18 */
+    --focus: 230 234 240; /* #E6EAF0 */
+    --ink-chip: 230 234 240; /* #E6EAF0 */
+    --on-ink-chip: 17 22 29; /* #11161D */
+    --brick-opacity: 0.0725; /* subtle (default) strength, dark */
+  }
+
+  /* ─── Base elements ─────────────────────────────────────────────────────── */
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background font-sans text-body text-text antialiased;
+  }
+
+  /* Type values live in tailwind.config.ts (fontSize); only font-stretch has no utility. */
+  h1 {
+    @apply font-display text-display;
+    font-stretch: 90%;
+  }
+
+  h2 {
+    @apply font-display text-h2;
+  }
+
+  h3 {
+    @apply font-display text-h3;
+  }
+
+  a {
+    @apply text-primary underline underline-offset-3;
+  }
+
+  /* Every interactive element: 3px ink ring (light text colour in dark), 2px offset. */
+  :focus-visible {
+    outline: 3px solid rgb(var(--focus));
+    outline-offset: 2px;
+  }
+
+  /* The skip link moves focus to <main>; it is not interactive, so no ring around the page. */
+  main:focus {
+    outline: none;
+  }
+}
+
+/* ─── Brick background (DESIGN.md "Background texture") ──────────────────────
+   Running-bond courses: 2px lines, 96×48 tile, drawn with background-colour +
+   an inline SVG mask (no network request; not an image, so never an LCP
+   candidate). Autoprefixer adds -webkit-mask at build time. The layer is
+   wider than its section by one tile on each side so the drift never shows
+   an edge. */
+.brick-pattern {
+  position: absolute;
+  inset: 0 -96px;
+  background-color: rgb(var(--brick-line));
+  opacity: var(--brick-opacity);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='48'%3E%3Cg fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M0 1H96M0 25H96M48 0V24M24 24V48M72 24V48'/%3E%3C/g%3E%3C/svg%3E")
+    0 0 / 96px 48px repeat;
+}
+
+/* ─── Motion (DESIGN.md "Motion") ────────────────────────────────────────────
+   Everything animated lives inside this media query, so it all stops under
+   prefers-reduced-motion: reduce (the texture stays, still). Only transform
+   and opacity animate. */
+@media (prefers-reduced-motion: no-preference) {
+  /* The one authored moment: drift sideways exactly one tile every 40s (seamless). */
+  .brick-pattern {
+    will-change: transform;
+    animation: brick-drift 40s linear infinite;
+  }
+
+  /* Scroll reveal, CSS only: browsers without scroll-driven animations (or
+     without JavaScript) simply show the content. Never used on the hero. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+@keyframes brick-drift {
+  to {
+    transform: translate3d(96px, 0, 0);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media print {
+  .reveal {
+    animation: none;
+  }
+}
