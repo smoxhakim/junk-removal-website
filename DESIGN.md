@@ -196,6 +196,7 @@ Loading: `next/font/google`, variable fonts, `display: swap`, latin subset; only
 - Desktop homepage: headline, paragraph, calls to action and the hero photo (3:2) on the left; the quote form panel on the right, in the first screen.
 - Rhythm: 4px base; 24–32px between related blocks, 48–64px between sections; sections differ in height according to their content.
 - Sticky call bar on mobile (Call now + Free quote, both 48px tall) on every public page; always visible, not animated.
+- Navigation (see "Components"): below 1024px the header is the wordmark and the phone link with one row of plain text links under them; from 1024px one row with the nav, the phone link and the quote button.
 - "The crew" block: text on the left, two 4:5 portraits on the right; stacked on phones.
 - Before/after: each pair shows before and after side by side (4:3 each); pairs sit two per row from tablet up, one per row on phones.
 - Plain-sentence "How it works" in three steps; service areas as named towns or neighborhoods; service pages list what goes and what stays (owner-confirmed items only).
@@ -246,6 +247,11 @@ Corners: 4px for inputs, tags and photo labels; 6px for buttons; 10px for panels
 - **Inputs:** white, 1.5px curb border, 48px min height; focus adds the ink ring and a blue border; errors use a red border plus a red message with an icon that says how to fix it ("Enter a 5-digit ZIP, like 02139.").
 - **Alerts:** tinted background + icon + bold title + plain sentence, for success, warning, error and info (info uses the blue tint).
 - **Call bar (mobile):** white, hairline top border, upward shadow, two equal buttons.
+- **Navigation:** nav links are ink text, semibold, 48px tall; hover and the current page (`aria-current="page"`) turn blue and underlined.
+  - **Mobile navigation (below 1024px):** under the wordmark and phone link, a hairline, then one row of plain links: Services (to the /services list), Where we work, Contact. No hamburger icon, no menu to open, no JavaScript; the row wraps to a second line rather than shrinking text or targets (it fits on one line at 320px). Services is current on /services and on every service page. Call and quote stay in the sticky call bar.
+  - **Desktop (from 1024px):** Services is a disclosure menu (native `<details>`, opens with Enter or Space, closes on Escape, outside press or navigation) listing every service page, then "All services" after a hairline; the list is as wide as its longest name (up to 20rem), and on /services and every service page the Services summary takes the current state. Where we work and Contact are plain links.
+  - **Footer:** the same links in two labelled groups, "Services" (every service page, then All services) and "Find us" (Where we work, Contact).
+  - Service links appear only while a service has a page; with none, Services is left out everywhere.
 - **Photo slot:** see Photography; placeholder state is part of the component.
 - **Status badges (admin):** new = blue tint, contacted = warning tint, quoted = surface-2, booked = success tint, lost = error tint.
 - Every component has designed empty, loading, error and long-content states before it ships.
@@ -310,3 +316,4 @@ Business name and logo decision; phone, email, address and hours (the dev seed h
 | 2026-11-28 | Revised to Brick & Harbor: Commonwealth blue #2356A0 replaces patina; brick kept as accent; neutrals cooled | Owner wants a blue that signals trust; chosen from Harbor navy, Commonwealth and Slate; brick kept warm against blue (copper rejected: too close to warning amber) |
 | 2026-11-28 | Photo slots added (hero 3:2 / 4:3, crew 4:5, before/after 4:3) | Real crew and job photos are the main trust signal; marked placeholders until supplied |
 | 2026-11-28 | Uniform brick-course background in the hero and "Where we work", subtle by default, CSS transform drift + CSS scroll reveal | Owner asked for a page that does not feel flat, edge to edge with text on top, readable in both themes, within LCP limits |
+| 2026-12-01 | Mobile navigation: one row of plain links (Services, Where we work, Contact) under the header below 1024px; desktop Services menu ends with All services; footer links in two labelled groups | Six service pages made footer-only navigation too slow for phone visitors landing deep from search; plain links need no JavaScript and keep 48px targets, costing one 48px row (owner-approved in Task 5) |
