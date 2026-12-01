@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { Container } from '@/components/container';
 import { Reveal } from '@/components/reveal';
+import { Section } from '@/components/section';
 import { Card } from '@/components/ui/card';
 import { SERVICE_PAGES_LIVE, type ServiceSummary } from '@/lib/site';
-import { HomeSection } from './home-section';
 
 type ServicesOverviewProps = {
   services: ServiceSummary[];
@@ -15,7 +15,7 @@ type ServicesOverviewProps = {
 export function ServicesOverview({ services, linkToPages = SERVICE_PAGES_LIVE }: ServicesOverviewProps) {
   if (services.length === 0) return null;
   return (
-    <HomeSection aria-labelledby="services-heading">
+    <Section aria-labelledby="services-heading">
       <Container>
         <Reveal>
           <h2 id="services-heading">Services</h2>
@@ -41,6 +41,6 @@ export function ServicesOverview({ services, linkToPages = SERVICE_PAGES_LIVE }:
           </ul>
         </Reveal>
       </Container>
-    </HomeSection>
+    </Section>
   );
 }
