@@ -132,6 +132,45 @@ refreshed hourly like every public page (ISR + data cache, tag `services`):
   `.next/cache` only together with a rebuild. On Vercel this is still to be confirmed: see
   "Deploy checks" below.
 
+## Lead capture (quote form)
+The quote form (`src/components/quote/quote-form.tsx`) is on `/contact` and, from 1024px,
+in the homepage and service-page heroes (a service page preselects its service). It posts
+JSON to `POST /api/leads` (`src/lib/leads/handler.ts`), which:
+
+1. accepts only same-origin requests (`Origin` must match the host, or be absent with
+   `Sec-Fetch-Site: same-origin`), `application/json`
+   bodies and at most 16 KB;
+2. rate-limits per client IP in Upstash: 5 requests per 10 minutes and 20 per 24 hours
+   (the IP is hashed, without a secret salt, before it reaches Redis; the 24-hour window counts
+   only requests the 10-minute window allows); over the limit it answers `429` with
+   `Retry-After`. If Upstash is not configured, unreachable or slower than 1.5 s, the
+   request goes through and an error is logged: a lost lead costs more than a missed limit;
+3. answers a filled honeypot field (`website`) like a success (`201`), storing and sending nothing;
+4. validates with the shared Zod schema (`src/lib/validations/lead.ts`): name, phone (10 US
+   digits) and ZIP required; email, address, service and description optional; every
+   field trimmed and length-limited; unknown fields rejected; utm_* values are cleaned (never
+   a reason to reject the lead);
+5. stores a `QuoteRequest` (status `new`). `serviceId` comes from an active service slug,
+   `locationId` from the ZIP's first five digits in `ServiceArea.zipCodes` (active towns
+   first); either may be null. utm_* values from the landing URL (kept for the browser tab)
+   are stored, and `source` is derived from them (`src/lib/leads/store.ts`: cpc/paid → ads,
+   gbp → gbp, mail/print → direct_mail, referral, organic; none → direct);
+6. only then emails the owner through Resend (text + escaped HTML, Reply-To = the
+   customer's email when given). A failed or unconfigured email is logged; the visitor still
+   gets success because the lead is stored. A failed database write answers `503` and the
+   form tells the visitor to call.
+
+Logs hold lead ids, error names and codes only, never names, phones, emails, addresses
+or descriptions. Look for `[leads]` lines: `lead NOT stored`, `owner email failed`,
+`owner email not sent`, `owner email timed out`, `rate limit off` / `rate limit check failed` /
+`rate limit check timed out`, `service lookup failed` / `town lookup failed`, `honeypot filled`
+and `refused: not a same-origin request`.
+
+Environment variables: `RESEND_API_KEY`, `LEAD_NOTIFICATION_EMAIL`, `LEAD_FROM_EMAIL`
+(empty = `onboarding@resend.dev`, which Resend delivers only to the Resend account's own
+address), `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`. Tests mock Upstash and
+Resend; no test sends email or touches Redis.
+
 ## Deployment (Vercel + Neon)
 1. Push this repo to GitHub and import it as a Vercel project (framework: Next.js).
    Vercel runs `npm run vercel-build`, which applies pending migrations before building.
@@ -154,6 +193,14 @@ proves this for `next start`, not for Vercel's data cache, which may be regional
 - Repeat once after the deployment has served traffic for over an hour, so the hourly
   cache has refreshed at least once.
 
+Lead capture, on the first deploy (preview, then production):
+- All five lead variables above are set for that environment; `LEAD_FROM_EMAIL` uses a domain
+  verified in Resend (otherwise mail reaches only the Resend account's own address).
+- Submit one clearly marked test lead through `/contact`; the row appears in `QuoteRequest`
+  and the owner email arrives with Reply-To set. Delete the test row afterwards.
+- The function logs show `[leads] stored lead <id>` and no `rate limit off` line.
+- Six quick submissions from one connection: the sixth gets "Too many quote requests".
+
 If a service link is missing or answers 404, the runtime did not get the build's entry and
 re-read the slugs from the database. The fallback is to fix the slug list in the build
 output instead of the data cache: a build step that writes the active slugs to a generated
@@ -162,6 +209,5 @@ that lands, redeploy after activating or adding a service.
 
 ## Current phase
 **Phase 1 — Core Site & Lead Capture** (see `TODO.md` for task-level status).
-Pages and the lead API are still stubs until their roadmap tasks are done;
-`POST /api/leads` deliberately returns `501` until task 8 so no lead is ever
-reported as received without being stored.
+Lead capture is live (task 8, see "Lead capture"); metadata, SEO, CWV,
+JSON-LD and GA4 follow (tasks 9–12).
