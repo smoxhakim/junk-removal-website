@@ -8,6 +8,7 @@ import { ServiceAbout, ServiceItems, ServicePricing, ServiceProcess } from '@/co
 import { getBusinessProfile } from '@/lib/business-profile';
 import { getServiceItemLists } from '@/lib/service-content';
 import { getActiveTowns } from '@/lib/service-areas';
+import { serviceMetadata } from '@/lib/service-metadata';
 import { getBuiltServiceSlugs, getServicePage, getServicePages, toServiceSummary } from '@/lib/services';
 
 // Service pages (roadmap Phase 1, task 5): one page per active Service row,
@@ -33,10 +34,9 @@ export async function generateStaticParams(): Promise<{ slug: string }[]> {
   return (await getBuiltServiceSlugs()).map((slug) => ({ slug }));
 }
 
-// Only a basic title for now; descriptions, Open Graph and canonical URLs are task 9.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const service = await getServicePage((await params).slug);
-  return service ? { title: `${service.name} | Junk Removal` } : {};
+  return service ? serviceMetadata(service) : {};
 }
 
 export default async function ServicePage({ params }: Props) {

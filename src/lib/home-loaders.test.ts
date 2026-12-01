@@ -71,7 +71,7 @@ describe('findProfileSnapshot', () => {
   it('returns no contact and no facts without a row', async () => {
     warnings();
     const findFirst = vi.fn().mockResolvedValue(null);
-    expect(await findProfileSnapshot({ businessProfile: { findFirst } } as never)).toEqual({ contact: null, facts: NO_TRUST_FACTS });
+    expect(await findProfileSnapshot({ businessProfile: { findFirst } } as never)).toEqual({ contact: null, facts: NO_TRUST_FACTS, schema: null });
   });
 });
 
@@ -84,6 +84,8 @@ describe('findServicePages', () => {
     processSteps: [{ title: 'Fixture step', body: 'Fixture body.' }],
     pricingGuidance: null,
     heroImage: null,
+    metaTitle: null,
+    metaDescription: null,
     ...overrides,
   });
 
@@ -101,6 +103,8 @@ describe('findServicePages', () => {
         processSteps: [{ title: 'Fixture step', body: 'Fixture body.' }],
         pricingGuidance: 'Fixture pricing.',
         heroImage: null,
+        metaTitle: null,
+        metaDescription: null,
       },
       {
         slug: 'fixture-b',
@@ -110,6 +114,8 @@ describe('findServicePages', () => {
         processSteps: [{ title: 'Fixture step', body: 'Fixture body.' }],
         pricingGuidance: null,
         heroImage: null,
+        metaTitle: null,
+        metaDescription: null,
       },
     ]);
     expect(findMany).toHaveBeenCalledWith(

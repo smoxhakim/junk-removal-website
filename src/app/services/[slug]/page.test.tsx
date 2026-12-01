@@ -54,6 +54,8 @@ const service = (slug: string, overrides: Partial<ServicePage> = {}): ServicePag
   ],
   pricingGuidance: null,
   heroImage: null,
+  metaTitle: null,
+  metaDescription: null,
   ...overrides,
 });
 
@@ -89,10 +91,11 @@ describe('routing', () => {
     await expect(render('alpha')).rejects.toBeInstanceOf(NotFound);
   });
 
-  it('gives each page a basic title (full metadata is task 9)', async () => {
-    expect(await page.generateMetadata({ params: Promise.resolve({ slug: 'alpha' }) })).toEqual({
-      title: 'Fixture alpha | Junk Removal',
-    });
+  it('builds each page\'s metadata from the service, and gives an unknown slug none', async () => {
+    const meta = await page.generateMetadata({ params: Promise.resolve({ slug: 'alpha' }) });
+    expect(meta.title).toBe('Fixture alpha');
+    expect(meta.description).toBe('Fixture alpha: Fixture short description of alpha.');
+    expect(meta.alternates?.canonical).toBe('/services/alpha');
     expect(await page.generateMetadata({ params: Promise.resolve({ slug: 'nope' }) })).toEqual({});
   });
 });
@@ -244,6 +247,8 @@ describe('the draft seed copy on a real page (CLAUDE.md "No fake data")', () => 
         processSteps: draft.processSteps,
         pricingGuidance: null,
         heroImage: null,
+        metaTitle: null,
+        metaDescription: null,
       },
     ];
     data.built = [slug];

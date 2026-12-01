@@ -3,7 +3,14 @@ import { z } from 'zod';
 import type { BusinessProfile, PrismaClient } from '@/generated/prisma/client';
 import { CACHE_TAGS, cachedRead } from '@/lib/cached-read';
 import { prisma } from '@/lib/prisma';
-import { NO_TRUST_FACTS, type BusinessContact, type HoursGroup, type TrustFacts } from '@/lib/site';
+import {
+  NO_TRUST_FACTS,
+  type BusinessContact,
+  type BusinessSchemaFacts,
+  type HoursGroup,
+  type OpeningHoursSpec,
+  type TrustFacts,
+} from '@/lib/site';
 import { toTrustFacts } from '@/lib/trust-facts';
 
 // Server-only loader. Business facts shown in the site chrome (header, footer,
@@ -118,20 +125,20 @@ export function formatTime(hhmm: string): string {
   return `${hour12}:${String(m).padStart(2, '0')} ${suffix}`;
 }
 
+type HoursRun = { from: Day; to: Day; open: string; close: string };
+
 /**
- * Groups consecutive days with identical hours: Mon–Fri 8:00 AM – 6:00 PM.
- * Only days present in the data are listed; a missing day is not labelled
- * "Closed" (that would be a business fact the owner has not given).
- * Returns null for no hours, and null + a warning for unusable hours.
+ * Groups consecutive days with identical hours. Returns null for no hours, and
+ * null + a warning for unusable hours.
  */
-export function parseHours(value: unknown): HoursGroup[] | null {
+function groupHours(value: unknown): HoursRun[] | null {
   const result = hoursSchema.safeParse(value);
   if (!result.success) {
     warn('hours', result.error.issues[0]?.message ?? 'invalid shape');
     return null;
   }
 
-  const groups: { from: Day; to: Day; open: string; close: string }[] = [];
+  const groups: HoursRun[] = [];
   let previousDayOpen = false;
   for (const day of DAYS) {
     const entry = result.data[day];
@@ -147,12 +154,33 @@ export function parseHours(value: unknown): HoursGroup[] | null {
     }
     previousDayOpen = true;
   }
+  return groups.length === 0 ? null : groups;
+}
 
-  if (groups.length === 0) return null;
-  return groups.map((g) => ({
-    days: g.from === g.to ? DAY_LABELS[g.from] : `${DAY_LABELS[g.from]}–${DAY_LABELS[g.to]}`,
-    hours: `${formatTime(g.open)} – ${formatTime(g.close)}`,
-  }));
+/**
+ * Mon–Fri 8:00 AM – 6:00 PM. Only days present in the data are listed; a
+ * missing day is not labelled "Closed" (that would be a business fact the
+ * owner has not given). Returns null for no hours, and null + a warning for
+ * unusable hours.
+ */
+export function parseHours(value: unknown): HoursGroup[] | null {
+  return (
+    groupHours(value)?.map((g) => ({
+      days: g.from === g.to ? DAY_LABELS[g.from] : `${DAY_LABELS[g.from]}–${DAY_LABELS[g.to]}`,
+      hours: `${formatTime(g.open)} – ${formatTime(g.close)}`,
+    })) ?? null
+  );
+}
+
+/** The same hours as parseHours, as days and "HH:MM" times for JSON-LD (no second warning for bad hours). */
+export function parseHoursSpec(value: unknown): OpeningHoursSpec[] | null {
+  return (
+    groupHours(value)?.map((g) => ({
+      days: DAYS.slice(DAYS.indexOf(g.from), DAYS.indexOf(g.to) + 1),
+      opens: g.open,
+      closes: g.close,
+    })) ?? null
+  );
 }
 
 /** Maps a BusinessProfile row to what the chrome shows; each unusable field is dropped. */
@@ -190,6 +218,24 @@ export function toBusinessContact(row: ProfileFields): BusinessContact {
   return { name, phone, email, address, hours: parseHours(row.hours) };
 }
 
+/**
+ * Maps a BusinessProfile row to the JSON-LD facts: the owner's own text,
+ * trimmed, and a field is null when blank or unusable (no warnings: toBusinessContact
+ * already logs them for the same row).
+ */
+export function toSchemaFacts(row: ProfileFields): BusinessSchemaFacts {
+  const [street, city, state, zip] = [present(row.address), present(row.city), present(row.state), present(row.zip)];
+  const email = present(row.email);
+  const hours = hoursSchema.safeParse(row.hours).success ? parseHoursSpec(row.hours) : null;
+  return {
+    name: present(row.name),
+    telephone: present(row.phone),
+    email: email && z.email().safeParse(email).success ? email : null,
+    address: street && city && state && zip ? { street, city, state, zip } : null,
+    hours,
+  };
+}
+
 export type ProfileReader = { businessProfile: Pick<PrismaClient['businessProfile'], 'findFirst'> };
 
 /**
@@ -199,7 +245,12 @@ export type ProfileReader = { businessProfile: Pick<PrismaClient['businessProfil
 export const PROFILE_ORDER = [{ createdAt: 'asc' as const }, { id: 'asc' as const }];
 
 /** What pages show from one read of the BusinessProfile row: the chrome's contact details and the trust facts. */
-export type ProfileSnapshot = { contact: BusinessContact | null; facts: TrustFacts };
+export type ProfileSnapshot = {
+  contact: BusinessContact | null;
+  facts: TrustFacts;
+  /** For the homepage LocalBusiness JSON-LD; null when there is no profile row. */
+  schema: BusinessSchemaFacts | null;
+};
 
 /**
  * The oldest BusinessProfile row (the business's first location), contact and
@@ -227,9 +278,9 @@ export async function findProfileSnapshot(db: ProfileReader): Promise<ProfileSna
   });
   if (!row) {
     warn('all contact details', 'no BusinessProfile row (pages show the placeholder name and no phone)');
-    return { contact: null, facts: NO_TRUST_FACTS };
+    return { contact: null, facts: NO_TRUST_FACTS, schema: null };
   }
-  return { contact: toBusinessContact(row), facts: toTrustFacts(row) };
+  return { contact: toBusinessContact(row), facts: toTrustFacts(row), schema: toSchemaFacts(row) };
 }
 
 /** The contact details of the oldest BusinessProfile row, or null when there is none. */
@@ -244,6 +295,9 @@ const readProfileSnapshot = cachedRead('business-profile', CACHE_TAGS.businessPr
 
 /** The chrome's contact details, shared by the layout and pages. */
 export const getBusinessProfile = cache(async () => (await readProfileSnapshot()).contact);
+
+/** The facts for the homepage JSON-LD, from the same cached snapshot (null without a profile row). */
+export const getBusinessSchemaFacts = cache(async () => (await readProfileSnapshot()).schema);
 
 /** The homepage trust facts, from the same cached snapshot as getBusinessProfile. */
 export const getTrustFacts = cache(async () => (await readProfileSnapshot()).facts);

@@ -25,9 +25,11 @@ See ARCHITECTURE.md for full detail per item. Check off as implemented.
 - [x] Quote request form + /api/leads (validation, honeypot, rate limit, email)
   - `POST /api/leads`: JSON only, same-origin, 16 KB cap; Upstash per IP (5 / 10 min, 20 / 24 h; fails open and logs); honeypot answered like a success; shared strict Zod schema (utm_* cleaned, never a reason to reject); `QuoteRequest` stored (status new, service from an active slug, town by ZIP, source from utm); owner email through Resend only after the row exists (text + escaped HTML, Reply-To, 8 s cap; failure logged, lead kept); `503` "call us" when the write fails; logs without personal data. Form (React Hook Form + the same schema) on /contact and in the homepage and service-page heroes from 1024px (service preselected); placeholders removed; README "Lead capture" (env names, first-deploy checks) — typecheck/lint/tests (0 skipped)/build/check:static/check:layout-cache, real end-to-end lead on localhost (row stored, then deleted), /qa-only (390/1280 light, 390 dark: empty, invalid ZIP, valid, forced failure; no findings) and /review (one pass, fixes applied) verified (2026-12-01)
   - Open from /review: zod/mini to shrink the form bundle (~55 KB gz), CAPTCHA/Turnstile (Phase 3), honeypot field name vs autofill, IPv6 /64 rate-limit buckets, duplicate-lead idempotency key
-- [ ] Base technical SEO (meta/OG/sitemap/robots/canonical, a11y pass)
+- [x] Base technical SEO (meta/OG/sitemap/robots/canonical, a11y pass)
+  - `SITE_URL` (metadataBase, canonicals, sitemap, JSON-LD) and `SEO_ALLOW_INDEXING` (must be `true` for index/follow; otherwise every page sends noindex, robots.txt disallows all, sitemap empty); `pageMetadata()` per page with one title template, canonical, Open Graph and Twitter; service pages use metaTitle/metaDescription when set; generated OG/Twitter image from the wordmark and palette; `robots.ts`, `sitemap.ts`; real 404 page; honeypot renamed `qf_hp` (autofill-safe); README "SEO and indexing" + deploy checks (2026-12-01)
 - [ ] Core Web Vitals pass (next/image, fonts, lazy loading, LCP < 2.5s)
-- [ ] LocalBusiness JSON-LD on homepage
+- [x] LocalBusiness JSON-LD on homepage
+  - Built on the server from the cached BusinessProfile and active towns; every property omitted when missing, nothing at all without a profile row; safely serialised (2026-12-01)
 - [ ] GA4 + conversion events
 
 ## Phase 2 — Local SEO Scale

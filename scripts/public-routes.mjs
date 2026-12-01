@@ -3,6 +3,12 @@
 // each new public route here.
 export const PUBLIC_ROUTES = ['/', '/service-areas', '/contact', '/services'];
 
+/**
+ * Generated files that must stay prerendered with ISR and render without the
+ * database too: robots.txt, sitemap.xml and the default Open Graph and Twitter images.
+ */
+export const FILE_ROUTES = ['/robots.txt', '/sitemap.xml', '/opengraph-image', '/twitter-image'];
+
 /** The dynamic service page route (src/app/services/[slug]/page.tsx). */
 export const SERVICE_PAGE_ROUTE = '/services/[slug]';
 

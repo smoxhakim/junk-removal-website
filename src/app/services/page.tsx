@@ -6,13 +6,17 @@ import { PlaceholderNote } from '@/components/home/placeholder-note';
 import { Section } from '@/components/section';
 import { Card } from '@/components/ui/card';
 import { getBusinessProfile } from '@/lib/business-profile';
+import { pageMetadata } from '@/lib/seo';
 import { getServiceSummaries } from '@/lib/services';
 
 // Every active service with a page, the parent of /services/[slug]. Static with
 // hourly ISR, from the same cached list as the service pages and the menus.
 
-// Only a basic title for now; the rest of the metadata is task 9.
-export const metadata: Metadata = { title: 'Services | Junk Removal' };
+export const metadata: Metadata = pageMetadata({
+  title: 'Services',
+  description: 'Every junk removal service we offer in Greater Boston, with what each covers and how a job goes.',
+  path: '/services',
+});
 
 export default async function ServicesPage() {
   const [services, contact] = await Promise.all([getServiceSummaries(), getBusinessProfile()]);

@@ -18,6 +18,22 @@ export type BusinessContact = {
   hours: HoursGroup[] | null;
 };
 
+/** One run of days sharing the same opening hours, as machine-readable "HH:MM" times (for JSON-LD). */
+export type OpeningHoursSpec = { days: ('mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun')[]; opens: string; closes: string };
+
+/**
+ * What the BusinessProfile row gives the LocalBusiness JSON-LD; each field the
+ * row cannot supply is null. The address is whole or null (street, city, state
+ * and ZIP all present).
+ */
+export type BusinessSchemaFacts = {
+  name: string | null;
+  telephone: string | null;
+  email: string | null;
+  address: { street: string; city: string; state: string; zip: string } | null;
+  hours: OpeningHoursSpec[] | null;
+};
+
 export type NavItem = { href: string; label: string };
 
 /** Homepage trust facts from the BusinessProfile row; each missing fact is null/empty. */
@@ -59,6 +75,9 @@ export type ServicePage = {
   pricingGuidance: string | null;
   /** An https URL on an allowed image host (next.config.js images.remotePatterns). */
   heroImage: string | null;
+  /** Owner-written SEO overrides (Service.metaTitle / metaDescription); null when blank. */
+  metaTitle: string | null;
+  metaDescription: string | null;
 };
 
 /** An active town (ServiceArea row) as the homepage lists it. */

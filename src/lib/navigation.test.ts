@@ -22,6 +22,8 @@ const page = (slug: string, name: string): ServicePage => ({
   processSteps: [],
   pricingGuidance: null,
   heroImage: null,
+  metaTitle: null,
+  metaDescription: null,
 });
 
 describe('service links', () => {
