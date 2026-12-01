@@ -81,9 +81,10 @@ describe('the homepage loaders read through the data cache', () => {
     ]);
   });
 
-  it('active towns: tag "service-areas", hourly', async () => {
+  it('towns: the homepage list and the /service-areas county groups, both tag "service-areas", hourly', async () => {
     expect(await cachingOf(() => import('./service-areas'))).toEqual([
       { keyParts: [...prefix, 'active-towns'], tags: ['service-areas'], revalidate: 3600 },
+      { keyParts: [...prefix, 'service-area-groups'], tags: ['service-areas'], revalidate: 3600 },
     ]);
   });
 });

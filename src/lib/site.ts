@@ -64,7 +64,13 @@ export type ServicePage = {
 /** An active town (ServiceArea row) as the homepage lists it. */
 export type Town = { slug: string; name: string };
 
-/** Contact page; Task 7 adds the quote form to it. */
+/** An active town as /service-areas lists it: with its state (null when the row's is blank) and county. */
+export type AreaTown = { slug: string; name: string; state: string | null; county: string | null };
+
+/** The /service-areas towns of one county; `county` is null for towns without one. */
+export type CountyGroup = { county: string | null; towns: AreaTown[] };
+
+/** Contact page; the quote form (Task 8) takes the quote panel's place on it. */
 export const QUOTE_HREF = '/contact';
 
 /** Every active service, the parent of /services/[slug]. */
