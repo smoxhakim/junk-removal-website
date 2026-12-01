@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-// The site chrome must not depend on the database client: client components
-// may import its constants, and src/lib/prisma.ts throws without DATABASE_URL
-// (and must never reach the browser bundle). No Prisma mock on purpose.
+// The site chrome and the page sections must not depend on the database client:
+// client components may import their constants, and src/lib/prisma.ts throws
+// without DATABASE_URL (and must never reach the browser bundle). Data reaches
+// sections as props from the page. No Prisma mock on purpose.
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -10,7 +11,21 @@ afterEach(() => {
 });
 
 describe('site chrome imports', () => {
-  it.each(['./call-bar', './site-header', './site-footer', './wordmark', '@/lib/site'])(
+  it.each([
+    './call-bar',
+    './call-button',
+    './site-header',
+    './site-footer',
+    './wordmark',
+    '@/lib/site',
+    '@/lib/home-content',
+    '@/components/home/hero',
+    '@/components/home/how-it-works',
+    '@/components/home/services-overview',
+    '@/components/home/service-area-summary',
+    '@/components/home/crew',
+    '@/components/home/closing-cta',
+  ])(
     '%s loads without a database client',
     async (path) => {
       vi.stubEnv('DATABASE_URL', '');

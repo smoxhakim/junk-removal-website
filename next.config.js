@@ -2,6 +2,12 @@
 // TODO: tighten CSP once third-party scripts (GA4, Turnstile) are finalized.
 const nextConfig = {
   reactStrictMode: true,
+  // Fixed into the build (server code included), so every cached read of one
+  // build uses the same data-cache scope at build time and at runtime: the
+  // Vercel deployment, or a per-build value elsewhere. See src/lib/cached-read.ts.
+  env: {
+    CONTENT_CACHE_SCOPE: process.env.VERCEL_DEPLOYMENT_ID || `build-${Date.now()}`,
+  },
   poweredByHeader: false,
   images: {
     remotePatterns: [

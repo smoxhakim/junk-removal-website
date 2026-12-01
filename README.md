@@ -33,11 +33,16 @@ src/app/dev/design-system/ /dev/design-system: every component and state in ligh
 src/app/api/leads/        POST /api/leads — quote request intake (Phase 1, task 8)
 src/components/ui/        Base components (shadcn/ui "new-york", Tailwind 3, restyled to DESIGN.md):
                           button, badge, alert, card, input, textarea, label, field-error
-src/components/site/      Site chrome: header, footer, call bar, wordmark, nav and phone links
+src/components/site/      Site chrome: header, footer, call bar, wordmark, nav, phone links, call button
+src/components/home/      Homepage sections: hero (+ quote panel, trust facts), how it works,
+                          services, where we work, the crew, closing call to action
 src/components/           Layout and design pieces: container, section, photo-slot,
                           brick-background, reveal
-src/lib/                  Shared server utilities (Prisma client, validation schemas,
-                          business-profile and navigation loaders, `cn`)
+src/lib/                  Shared server utilities (Prisma client, validation schemas, cached
+                          loaders for the business profile, trust facts, services, towns and the
+                          services menu, `cn`); site.ts holds DB-free constants and view types
+src/lib/home-content.ts   Homepage content only the owner can supply (hero photo, crew intro and
+                          portraits); null until supplied, shown as marked placeholders
 src/generated/prisma/     Generated Prisma client (gitignored, built by `prisma generate`)
 components.json           shadcn/ui config for Tailwind 3: add components with
                           `npx shadcn@4.23.1 add <name>`; never run `shadcn init` (it writes Tailwind v4 CSS).

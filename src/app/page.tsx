@@ -1,23 +1,36 @@
-import { Container } from '@/components/container';
-import { Section } from '@/components/section';
+import { ClosingCta } from '@/components/home/closing-cta';
+import { Crew } from '@/components/home/crew';
+import { Hero } from '@/components/home/hero';
+import { HowItWorks } from '@/components/home/how-it-works';
+import { ServiceAreaSummary } from '@/components/home/service-area-summary';
+import { ServicesOverview } from '@/components/home/services-overview';
+import { getBusinessProfile, getTrustFacts } from '@/lib/business-profile';
+import { HOME_CONTENT } from '@/lib/home-content';
+import { getActiveTowns } from '@/lib/service-areas';
+import { getServiceSummaries } from '@/lib/services';
 
-// Homepage — hero, services overview, service-area summary, trust signals, CTA.
-// See ARCHITECTURE.md roadmap Phase 1 step 4. Until then the page carries only
-// its h1 (DESIGN.md's plain-words headline).
+// Homepage (roadmap Phase 1, task 4): hero with the quote panel and trust
+// facts, how it works, services, where we work, the crew and a closing call to
+// action. Static with hourly ISR like every public page: all data comes from
+// cached server-side reads (src/lib/cached-read.ts), never request-time APIs.
 
-export default function HomePage() {
-  // TODO: fetch active Services + ServiceAreas from Prisma for overview sections
-  // TODO: render LocalBusiness JSON-LD (roadmap Phase 1 step 11)
+export default async function HomePage() {
+  const [contact, facts, services, towns] = await Promise.all([
+    getBusinessProfile(),
+    getTrustFacts(),
+    getServiceSummaries(),
+    getActiveTowns(),
+  ]);
+
+  // TODO (task 11): LocalBusiness JSON-LD.
   return (
-    <Section>
-      <Container>
-        <h1>Junk removal across Greater Boston</h1>
-        {/* TODO: <Hero /> with primary CTA (call + quote form) */}
-        {/* TODO: <ServicesOverview services={services} /> */}
-        {/* TODO: <ServiceAreaSummary areas={areas} /> */}
-        {/* TODO: <TrustSignals /> licensed/insured, years in business, reviews snippet */}
-        {/* TODO: <QuoteFormSection /> */}
-      </Container>
-    </Section>
+    <>
+      <Hero contact={contact} facts={facts} photo={HOME_CONTENT.heroPhoto} />
+      <HowItWorks canCall={Boolean(contact?.phone?.href)} />
+      <ServicesOverview services={services} />
+      <ServiceAreaSummary towns={towns} />
+      <Crew crewIntro={HOME_CONTENT.crewIntro} crewPhotos={HOME_CONTENT.crewPhotos} />
+      <ClosingCta phone={contact?.phone ?? null} />
+    </>
   );
 }

@@ -7,7 +7,8 @@ import { unstable_cache } from 'next/cache';
 //   render on demand (a POST to a page, a revalidation). Without this, each of
 //   them would run the root layout's queries.
 // - unstable_cache stores the result in Next's data cache, which persists
-//   between requests, serverless instances and deployments. The bundled Next
+//   between requests and serverless instances (and could outlive a build;
+//   CACHE_KEY_PREFIX scopes entries to one build). The bundled Next
 //   16.4 docs recommend it for non-fetch data while Cache Components is off;
 //   `use cache` needs `cacheComponents: true` (which forbids the `revalidate`
 //   route exports scripts/check-static-routes.mjs relies on) and its default
@@ -31,8 +32,32 @@ export const CACHE_TAGS = {
 
 export type CacheTag = (typeof CACHE_TAGS)[keyof typeof CACHE_TAGS];
 
-/** Cached reads refresh at most hourly, the same period as the pages' ISR. */
+/**
+ * Cached reads refresh hourly, the same period as the pages' ISR. Both are
+ * stale-while-revalidate, so a database change can take up to about two
+ * periods (~2 hours) to reach a page: a page regenerated after an hour may
+ * still get the hour-old cached data while it refreshes in the background.
+ * A redeploy starts fresh (see CACHE_KEY_PREFIX); Phase 4 admin saves call
+ * revalidateTag. An instant rollback brings back that deployment's own (older)
+ * entries until they refresh: call revalidateTag for the three tags after one.
+ */
 export const CONTENT_REVALIDATE_SECONDS = 3600;
+
+/**
+ * Bump when the shape of any cached result changes (the view types in
+ * src/lib/site.ts). A second guard next to the per-build scope below.
+ */
+export const CONTENT_SCHEMA_VERSION = 'v1';
+
+/**
+ * Key prefix for every cached read: the schema version and the build's cache
+ * scope (next.config.js `env.CONTENT_CACHE_SCOPE`, fixed at build time: the
+ * Vercel deployment id, or a per-build value), so a build only ever reads
+ * entries its own code wrote. 'unscoped' appears only outside a Next build
+ * (unit tests). Self-hosted: old builds' entries stay in .next/cache/fetch-cache
+ * until removed; clear that folder before a build to reclaim the space.
+ */
+export const CACHE_KEY_PREFIX = ['public-content', CONTENT_SCHEMA_VERSION, process.env.CONTENT_CACHE_SCOPE || 'unscoped'];
 
 /**
  * Wraps an argument-free read in Next's data cache (revalidated hourly, tagged
@@ -40,5 +65,5 @@ export const CONTENT_REVALIDATE_SECONDS = 3600;
  * unique per read.
  */
 export function cachedRead<T>(key: string, tag: CacheTag, read: () => Promise<T>): () => Promise<T> {
-  return cache(unstable_cache(read, ['public-content', key], { tags: [tag], revalidate: CONTENT_REVALIDATE_SECONDS }));
+  return cache(unstable_cache(read, [...CACHE_KEY_PREFIX, key], { tags: [tag], revalidate: CONTENT_REVALIDATE_SECONDS }));
 }

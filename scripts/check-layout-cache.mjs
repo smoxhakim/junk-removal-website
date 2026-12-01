@@ -140,8 +140,11 @@ try {
   }
 
   await new Promise((resolve) => setTimeout(resolve, 300)); // let the server flush its output
-  if (/ECONNREFUSED|PrismaClient|DriverAdapterError|\bError\b/i.test(log)) {
-    failures.push('the server logged an error (database access?):');
+  // Database errors only (a generic "error" match would trip on harmless Next
+  // warnings). A build more than an hour old also trips this: its cached data
+  // is stale, so Next refreshes it in the background. Rebuild and rerun.
+  if (/ECONNREFUSED|PrismaClient\w*Error|DriverAdapterError/.test(log)) {
+    failures.push('the server tried to reach the database (if the build is over an hour old, rebuild first):');
   }
 } catch (error) {
   failures.push(error.message);
