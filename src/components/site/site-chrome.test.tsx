@@ -184,19 +184,31 @@ describe('service links (SERVICE_PAGES_LIVE)', () => {
     expect(summary('/services/fixture-cleanouts')).toMatch(/aria-\[current=true\]:text-primary aria-\[current=true\]:underline/);
   });
 
-  it('groups the footer links under Services and Find us', () => {
+  it('groups the footer links under Services and Find us, each nav named by its own heading', () => {
     const footer = html(<SiteFooter contact={contact} services={twoServices} />);
-    expect(footer).toContain('<nav aria-labelledby="footer-services-heading">');
-    expect(footer).toContain('<h2 id="footer-services-heading" class="text-h3">Services</h2>');
-    expect(footer).toContain('<h2 id="footer-links-heading" class="text-h3">Find us</h2>');
-    const services = footer.match(/<nav aria-labelledby="footer-services-heading">[\s\S]*?<\/nav>/)?.[0] ?? '';
-    expect([...services.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual([
-      '/services/fixture-cleanouts',
-      '/services/fixture-hauling',
-      '/services',
-    ]);
-    const findUs = footer.match(/<nav aria-labelledby="footer-links-heading">[\s\S]*?<\/nav>/)?.[0] ?? '';
-    expect([...findUs.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(['/service-areas', '/contact']);
+    const group = (label: string) => {
+      const heading = footer.match(new RegExp(`<h2 id="([^"]+)" class="text-h3">${label}</h2>`));
+      expect(heading, `the "${label}" heading`).not.toBeNull();
+      const id = heading![1];
+      const nav = footer.match(new RegExp(`<nav aria-labelledby="${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}">[\\s\\S]*?</nav>`));
+      expect(nav, `the nav labelled by "${label}"`).not.toBeNull();
+      return [...nav![0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+    };
+    expect(group('Services')).toEqual(['/services/fixture-cleanouts', '/services/fixture-hauling', '/services']);
+    expect(group('Find us')).toEqual(['/service-areas', '/contact']);
+  });
+
+  it('gives every footer instance its own heading ids, so two footers on one page share none', () => {
+    const ids = (markup: string) => [...markup.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+    const both = html(
+      <>
+        <SiteFooter contact={contact} services={twoServices} />
+        <SiteFooter contact={null} services={twoServices} />
+      </>,
+    );
+    const all = ids(both);
+    expect(all.length).toBeGreaterThanOrEqual(4);
+    expect(new Set(all).size).toBe(all.length);
   });
 
   it('on a service page marks that service and the Services row link, but not All services', () => {

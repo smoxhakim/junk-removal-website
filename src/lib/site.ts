@@ -77,8 +77,15 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 /**
- * Service pages (/services, /services/[slug]) exist since Task 5, so service
- * names link to them: homepage cards, the Services menu and the footer. Set to
- * false to hide every service link (the pages themselves stay).
+ * Whether the site's navigation points at the service pages (/services,
+ * /services/[slug]), which exist since Task 5.
+ * - true: the header's Services menu and mobile link row and the footer's
+ *   Services group appear (getActiveServices), and the service cards on the
+ *   homepage and under "Other services" link to their pages, with a link to
+ *   /services below the homepage cards.
+ * - false: those menus and the footer group are hidden and those cards are
+ *   plain text without the /services link.
+ * It does not unpublish anything: the pages stay reachable by URL, and /services
+ * still links its own cards. It is a navigation switch, not a way to hide pages.
  */
 export const SERVICE_PAGES_LIVE = true;
