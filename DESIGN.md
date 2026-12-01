@@ -194,6 +194,8 @@ Loading: `next/font/google`, variable fonts, `display: swap`, latin subset; only
 - Phone first: one left-aligned column, 16px side padding (20px from 390px up), content max width 1160px on desktop.
 - Mobile homepage order: headline, paragraph, Get a free quote, Call, hero photo (4:3), trust facts, then sections.
 - Desktop homepage: headline, paragraph, calls to action and the hero photo (3:2) on the left; the quote form panel on the right, in the first screen.
+- Service pages: the same hero layout, with that service preselected in the form. Below 1024px the heroes keep their quote and call buttons, which lead to the form on /contact.
+- Contact page: phones show the heading, the quote form, then phone, email, address, hours and the map; from 1024px the heading and the details sit on the left and the quote form takes a fixed 24rem column on the right, spanning both.
 - Rhythm: 4px base; 24–32px between related blocks, 48–64px between sections; sections differ in height according to their content.
 - Sticky call bar on mobile (Call now + Free quote, both 48px tall) on every public page; always visible, not animated.
 - Navigation (see "Components"): below 1024px the header is the wordmark and the phone link with one row of plain text links under them; from 1024px one row with the nav, the phone link and the quote button.

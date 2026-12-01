@@ -6,6 +6,7 @@ import { CallButton } from '@/components/site/call-button';
 import { Button } from '@/components/ui/button';
 import type { OwnerPhoto } from '@/lib/home-content';
 import { QUOTE_HREF, type BusinessContact, type TrustFacts as TrustFactsData } from '@/lib/site';
+import type { QuoteFormService } from '@/components/quote/quote-form';
 import { QuotePanel } from './quote-panel';
 import { TrustFacts } from './trust-facts';
 
@@ -21,19 +22,22 @@ type HeroProps = {
   contact: BusinessContact | null;
   facts: TrustFactsData;
   photo: OwnerPhoto | null;
+  /** Services for the quote form's list. */
+  services: readonly QuoteFormService[];
 };
 
 /**
  * DESIGN.md "Layout": on phones the headline, paragraph, Get a free quote,
  * Call, the 4:3 hero photo and the trust facts, in that order. From 1024px the
- * same column sits on the left (photo 3:2) and the quote panel takes a fixed
- * 24rem column on the right, in the first screen.
+ * same column sits on the left (photo 3:2) and the quote form panel takes a
+ * fixed 24rem column on the right, in the first screen. On phones the buttons
+ * lead to the form on /contact.
  *
  * On the brick texture, never revealed or animated: the headline (or the
  * owner's hero photo) is the LCP element. The photo slot keeps its aspect
  * ratio before the image loads, so nothing shifts.
  */
-export function Hero({ contact, facts, photo }: HeroProps) {
+export function Hero({ contact, facts, photo, services }: HeroProps) {
   const phone = contact?.phone ?? null;
   return (
     <BrickBackground as="section" aria-labelledby="hero-heading" className="pb-2xl pt-xl lg:py-3xl">
@@ -62,7 +66,7 @@ export function Hero({ contact, facts, photo }: HeroProps) {
           )}
           <TrustFacts facts={facts} className="mt-xl" />
         </div>
-        <QuotePanel phone={phone} className="hidden lg:block" />
+        <QuotePanel phone={phone} services={services} className="hidden lg:block" />
       </Container>
     </BrickBackground>
   );

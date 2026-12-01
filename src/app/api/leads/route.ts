@@ -1,15 +1,18 @@
-import { NextResponse } from 'next/server';
+import { createLeadsHandler } from '@/lib/leads/handler';
+import { sendLeadNotification } from '@/lib/leads/notify';
+import { checkLeadRateLimit, clientIp } from '@/lib/leads/rate-limit';
+import { storeLead } from '@/lib/leads/store';
+import { prisma } from '@/lib/prisma';
 
-// POST /api/leads — submit a quote request.
-//
-// Not implemented yet: the full handler (Zod validation, honeypot, Upstash rate
-// limit, DB write, Resend owner notification) is roadmap Phase 1, task 8.
-// Until then this endpoint returns 501 so nothing can ever report a lead as
-// received when it was not persisted.
+// POST /api/leads: submit a quote request (src/lib/leads/handler.ts).
+// Node runtime (Prisma's pg adapter); never cached.
 
-export async function POST() {
-  return NextResponse.json(
-    { ok: false, error: 'Quote requests are not available yet.' },
-    { status: 501 },
-  );
-}
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+export const POST = createLeadsHandler({
+  rateLimit: checkLeadRateLimit,
+  clientIp,
+  store: (input) => storeLead(prisma, input),
+  notify: sendLeadNotification,
+});

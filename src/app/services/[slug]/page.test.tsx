@@ -142,10 +142,13 @@ describe('service page structure', () => {
     expect(markup).toMatch(/<h3>Fixture step three<\/h3><\/div>/);
   });
 
-  it('offers the quote and the call in the hero, the quote panel and the closing band', async () => {
+  it('offers the quote and the call in the hero and the closing band, and the form in the hero', async () => {
     const markup = await render();
-    expect(markup.match(/href="\/contact"/g)?.length).toBeGreaterThanOrEqual(3);
-    expect(markup.match(/href="tel:\+16175550199"/g)?.length).toBeGreaterThanOrEqual(3);
+    expect(markup.match(/href="\/contact"/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(markup.match(/href="tel:\+16175550199"/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(markup).toMatch(/<form[^>]*aria-labelledby="quote-panel-heading"/);
+    // This page's service is preselected in the form's list.
+    expect(markup).toMatch(/<option value="alpha" selected="">/);
   });
 });
 
