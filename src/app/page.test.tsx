@@ -97,7 +97,8 @@ describe('homepage without a dialable phone (QA-001)', () => {
 
   it('offers calling when the number can be dialled', async () => {
     const copy = visibleText(await render());
-    expect(copy.match(/by phone/g)).toHaveLength(3);
+    // Hero paragraph and closing band (the hero's quote panel is the form now).
+    expect(copy.match(/by phone/g)).toHaveLength(2);
     expect(copy).toContain('or a phone call');
   });
 });
@@ -154,6 +155,7 @@ describe('homepage copy (CLAUDE.md "No fake data", task rule 12)', () => {
 
   it('labels the quote button "Get a free quote" everywhere', async () => {
     const markup = await render();
-    expect(markup.match(/>Get a free quote<\/a>/g)).toHaveLength(3);
+    expect(markup.match(/>Get a free quote<\/a>/g)).toHaveLength(2); // hero and closing band
+    expect(markup).toContain('>Get my free quote</button>'); // the hero form
   });
 });

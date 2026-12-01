@@ -56,7 +56,11 @@ export default async function ServicePage({ params }: Props) {
   // TODO (Phase 3): FAQ section + FAQPage schema; reviews and before/after photos.
   return (
     <>
-      <ServiceHero service={service} phone={phone} />
+      <ServiceHero
+        service={service}
+        phone={phone}
+        services={services.map(({ slug: serviceSlug, name }) => ({ slug: serviceSlug, name }))}
+      />
       <ServiceAbout longDescription={service.longDescription} />
       <ServiceProcess steps={service.processSteps} />
       <ServiceItems lists={getServiceItemLists(service.slug)} />

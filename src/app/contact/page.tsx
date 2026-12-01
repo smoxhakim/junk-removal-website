@@ -5,10 +5,10 @@ import { Container } from '@/components/container';
 import { QuotePanel } from '@/components/home/quote-panel';
 import { Section } from '@/components/section';
 import { getBusinessProfile } from '@/lib/business-profile';
+import { getServicePages } from '@/lib/services';
 
 // Contact: the business phone, email, address and hours from the cached
-// BusinessProfile, a map that loads only on request, and the quote form's
-// place. Static with hourly ISR; nothing here reads the request.
+// BusinessProfile, a map that loads only on request, and the quote form. Static with hourly ISR; nothing here reads the request.
 
 // Only a basic title for now; the rest of the metadata is task 9.
 export const metadata: Metadata = { title: 'Contact | Junk Removal' };
@@ -16,12 +16,11 @@ export const metadata: Metadata = { title: 'Contact | Junk Removal' };
 /**
  * Layout (DESIGN.md "Layout": the quote form takes a fixed 24rem column on the
  * right from 1024px, as in the hero; on phones it follows the heading, where
- * the quote button that leads here expects it). Task 8 swaps the form into
- * <QuotePanel> without changing this grid: the panel's cell spans both rows
- * and the details row takes the free space (grid-rows-[auto_1fr]).
+ * the quote button that leads here expects it). The form panel's cell spans
+ * both rows and the details row takes the free space (grid-rows-[auto_1fr]).
  */
 export default async function ContactPage() {
-  const contact = await getBusinessProfile();
+  const [contact, services] = await Promise.all([getBusinessProfile(), getServicePages()]);
   const phone = contact?.phone ?? null;
   const address = contact?.address ?? null;
 
@@ -32,7 +31,10 @@ export default async function ContactPage() {
           <h1 id="contact-heading">Contact us</h1>
           <p className="mt-md max-w-[50ch]">Ask about a job or get a free quote.</p>
         </div>
-        <QuotePanel phone={phone} onContactPage className="lg:col-start-2 lg:row-span-2 lg:row-start-1" />
+        <QuotePanel
+          phone={phone}
+          services={services.map(({ slug, name }) => ({ slug, name }))}
+          className="lg:col-start-2 lg:row-span-2 lg:row-start-1" />
         <div className="grid min-w-0 gap-xl lg:col-start-1 lg:row-start-2">
           <ContactDetails contact={contact} />
           {address ? <MapPanel address={address} /> : null}

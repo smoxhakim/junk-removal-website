@@ -6,6 +6,9 @@ import type { BusinessContact } from '@/lib/site';
 const data = vi.hoisted(() => ({ contact: null as BusinessContact | null }));
 vi.mock('@/lib/prisma', () => ({ prisma: {} }));
 vi.mock('@/lib/business-profile', () => ({ getBusinessProfile: async () => data.contact }));
+vi.mock('@/lib/services', () => ({
+  getServicePages: async () => [{ slug: 'fixture-service', name: 'Fixture service' }],
+}));
 
 const { default: ContactPage, metadata } = await import('./page');
 
@@ -82,13 +85,13 @@ describe('/contact with a full business profile', () => {
     expect(panel).not.toContain('hidden'); // visible on phones too: the quote button leads here
   });
 
-  it('renders the quote panel with no form fields and no link back to this page', async () => {
+  it('renders the quote form in the panel, with the active services and no link back to this page', async () => {
     const markup = await render();
     const panel = markup.match(/<section aria-labelledby="quote-panel-heading">[\s\S]*?<\/section>/)?.[0] ?? '';
-    expect(panel).not.toMatch(/<(form|input|textarea|select)\b/);
+    expect(panel).toMatch(/<form[^>]*aria-labelledby="quote-panel-heading"/);
+    expect(panel).toContain('<option value="fixture-service">Fixture service</option>');
     expect(panel).not.toContain('href="/contact"');
-    expect(panel).toContain('href="tel:+16175550199"');
-    expect(panel).toContain('Placeholder: the online quote form is coming.');
+    expect(panel).not.toContain('data-placeholder');
   });
 
   it('makes no third-party request while loading: no iframe, image or script, and the embed URL is nowhere in the page', async () => {
@@ -176,10 +179,11 @@ describe('/contact with no data', () => {
       [1, 'Contact us'],
       [2, 'Get a free quote'],
     ]);
-    expect(markup.match(/data-placeholder=""/g)).toHaveLength(2); // the details and the quote form
+    expect(markup.match(/data-placeholder=""/g)).toHaveLength(1); // the details
     expect(text(markup)).toContain('Phone, email, address and hours: placeholder, the owner adds them.');
-    expect(text(markup)).toContain('Placeholder: the online quote form is coming.');
-    expect(markup).not.toMatch(/tel:|mailto:|<address|<dl|google\.com|<button/);
+    expect(markup).toMatch(/<form\b/);
+    expect(markup).not.toMatch(/tel:|mailto:|<address|<dl|google\.com/);
+    expect(markup.match(/<button\b/g)).toHaveLength(1); // the form's submit button only
     expect(text(markup)).not.toContain('Call');
   });
 });

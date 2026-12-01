@@ -70,7 +70,7 @@ export type AreaTown = { slug: string; name: string; state: string | null; count
 /** The /service-areas towns of one county; `county` is null for towns without one. */
 export type CountyGroup = { county: string | null; towns: AreaTown[] };
 
-/** Contact page; the quote form (Task 8) takes the quote panel's place on it. */
+/** Contact page, where the quote form is on every screen size. */
 export const QUOTE_HREF = '/contact';
 
 /** Every active service, the parent of /services/[slug]. */

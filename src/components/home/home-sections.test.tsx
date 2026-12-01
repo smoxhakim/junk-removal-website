@@ -50,7 +50,7 @@ const placeholders = (markup: string) => markup.match(/data-placeholder=""/g)?.l
 
 describe('Hero', () => {
   it('shows the headline, paragraph, quote and call buttons, photo slot, trust facts and quote panel', () => {
-    const hero = html(<Hero contact={contact} facts={facts} photo={null} />);
+    const hero = html(<Hero contact={contact} facts={facts} photo={null} services={services} />);
     expect(hero).toMatch(new RegExp(`<h1 id="hero-heading">${HERO_HEADING}</h1>`));
     expect(hero).toContain(heroText(true));
     expect(hero).toMatch(/<a[^>]*href="\/contact"[^>]*>Get a free quote<\/a>/);
@@ -63,20 +63,20 @@ describe('Hero', () => {
   });
 
   it('sits on the brick texture and is never revealed or animated', () => {
-    const hero = html(<Hero contact={contact} facts={facts} photo={null} />);
+    const hero = html(<Hero contact={contact} facts={facts} photo={null} services={services} />);
     expect(hero).toMatch(/^<section[^>]*aria-labelledby="hero-heading"/);
     expect(hero).toContain('class="brick-pattern"');
     expect(hero).not.toContain('reveal');
   });
 
   it('puts the quote panel in a fixed column from 1024px only', () => {
-    const hero = html(<Hero contact={contact} facts={facts} photo={null} />);
+    const hero = html(<Hero contact={contact} facts={facts} photo={null} services={services} />);
     expect(hero).toContain('lg:grid-cols-[minmax(0,1fr)_24rem]');
     expect(hero).toMatch(/class="[^"]*\bhidden lg:block\b[^"]*"><section aria-labelledby="quote-panel-heading"/);
   });
 
   it('without a business profile: no call button, the quote button stays, every fact is a placeholder', () => {
-    const hero = html(<Hero contact={null} facts={NO_TRUST_FACTS} photo={null} />);
+    const hero = html(<Hero contact={null} facts={NO_TRUST_FACTS} photo={null} services={services} />);
     expect(hero).not.toContain('tel:');
     expect(text(hero)).not.toContain('Call ');
     expect(hero).toContain('href="/contact"');
@@ -84,11 +84,11 @@ describe('Hero', () => {
   });
 
   it('shows no call button for a number that cannot be dialled', () => {
-    expect(html(<Hero contact={undialable} facts={facts} photo={null} />)).not.toContain('tel:');
+    expect(html(<Hero contact={undialable} facts={facts} photo={null} services={services} />)).not.toContain('tel:');
   });
 
   it("loads the owner's hero photo first, with its alt text", () => {
-    const hero = html(<Hero contact={contact} facts={facts} photo={photo} />);
+    const hero = html(<Hero contact={contact} facts={facts} photo={photo} services={services} />);
     expect(hero).toMatch(/<img[^>]*alt="Fixture crew loading a truck"/);
     // Preloaded (next/image `preload`): React hoists a <link rel="preload"> for it.
     expect(hero).toMatch(/<link rel="preload" as="image"[^>]*imageSizes="\(min-width: 1024px\) 728px, 100vw"/);
@@ -98,19 +98,30 @@ describe('Hero', () => {
 });
 
 describe('QuotePanel', () => {
-  it('has a heading, one line and buttons, but no form, fields or submit', () => {
-    const panel = html(<QuotePanel phone={contact.phone} />);
+  it('holds the quote form: heading, labelled fields, the service list and one submit button', () => {
+    const panel = html(<QuotePanel phone={contact.phone} services={services} />);
     expect(panel).toContain('<h2 id="quote-panel-heading"');
-    expect(panel).toMatch(/<a[^>]*href="\/contact"[^>]*>Get a free quote<\/a>/);
-    expect(panel).toContain('href="tel:+16175550199"');
-    expect(panel).not.toMatch(/<(form|input|textarea|select|button)\b/);
+    expect(panel).toMatch(/<form[^>]*aria-labelledby="quote-panel-heading"/);
+    for (const name of ['name', 'phone', 'zip', 'service', 'email', 'address', 'description']) {
+      expect(panel).toMatch(new RegExp(`<(input|select|textarea)[^>]*name="${name}"`));
+    }
+    expect(panel.match(/<button[^>]*type="submit"/g)).toHaveLength(1);
+    expect(panel).toContain('Get my free quote');
+    expect(panel).not.toContain('href="/contact"');
     expect(panel).toContain('shadow-float');
+    expect(panel).not.toContain('data-placeholder');
   });
 
-  it('offers only the quote button without a dialable phone', () => {
-    const panel = html(<QuotePanel phone={null} />);
-    expect(panel).toContain('href="/contact"');
-    expect(panel).not.toContain('tel:');
+  it('preselects a service only when it is in the list', () => {
+    const preselected = html(<QuotePanel phone={null} services={services} defaultService={services[1].slug} />);
+    expect(preselected).toMatch(new RegExp(`<option value="${services[1].slug}" selected="">`));
+    const unknown = html(<QuotePanel phone={null} services={services} defaultService="not-a-service" />);
+    expect(unknown).toMatch(/<option value="" selected="">Not sure yet<\/option>/);
+    expect(unknown).not.toMatch(/<option value="[^"]+" selected=""/);
+  });
+
+  it('leaves the service list out when no service is active', () => {
+    expect(html(<QuotePanel phone={null} services={[]} />)).not.toContain('<select');
   });
 });
 
@@ -165,7 +176,8 @@ describe('HowItWorks', () => {
 describe('phone wording without a dialable phone', () => {
   it('never mentions calling', () => {
     expect(html(<HowItWorks canCall={false} />)).not.toMatch(/phone|call/i);
-    expect(html(<QuotePanel phone={null} />)).not.toMatch(/phone|call/i);
+    // The form asks for the visitor's phone; it never offers a call without a number.
+    expect(html(<QuotePanel phone={null} services={services} />)).not.toMatch(/tel:|Call /);
     expect(html(<ClosingCta phone={null} />)).not.toMatch(/phone|call/i);
     expect(heroText(false)).not.toMatch(/phone|call/i);
   });
