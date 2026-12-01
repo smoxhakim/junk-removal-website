@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // unstable_cache needs a running Next server; here it is replaced by a spy that
 // records how each loader is cached and then calls the read directly.
 const unstableCache = vi.hoisted(() =>
-  vi.fn((read: () => Promise<unknown>, keyParts: string[], options: { tags: string[]; revalidate: number }) => {
+  vi.fn((read: () => Promise<unknown>, keyParts: string[], options: { tags?: string[]; revalidate: number | false }) => {
     void keyParts;
     void options;
     return read;
@@ -44,6 +44,16 @@ describe('cachedRead', () => {
   });
 });
 
+describe('buildTimeRead', () => {
+  it('caches a read for the life of the deployment: no period, no tag', async () => {
+    const { buildTimeRead } = await import('./cached-read');
+    const read = vi.fn(async () => ['fixture']);
+    const get = buildTimeRead('fixture-build-read', read);
+    expect(unstableCache).toHaveBeenCalledWith(read, [...prefix, 'fixture-build-read'], { revalidate: false });
+    expect(await get()).toEqual(['fixture']);
+  });
+});
+
 describe('the layout loaders read through the data cache', () => {
   it('business profile: tag "business-profile", hourly', async () => {
     expect(await cachingOf(() => import('./business-profile'))).toEqual([
@@ -51,9 +61,10 @@ describe('the layout loaders read through the data cache', () => {
     ]);
   });
 
-  it('services menu: tag "services", hourly', async () => {
+  it('services menu: the service pages entries, none of its own', async () => {
     expect(await cachingOf(() => import('./navigation'))).toEqual([
-      { keyParts: [...prefix, 'nav-services'], tags: ['services'], revalidate: 3600 },
+      { keyParts: [...prefix, 'service-pages'], tags: ['services'], revalidate: 3600 },
+      { keyParts: [...prefix, 'built-service-slugs'], revalidate: false },
     ]);
   });
 });
@@ -63,9 +74,10 @@ describe('the homepage loaders read through the data cache', () => {
     expect(await cachingOf(() => import('./trust-facts'))).toEqual([]);
   });
 
-  it('service summaries: tag "services", hourly', async () => {
+  it('services: the active list (tag "services", hourly) and the slugs the build prerendered (never refreshed)', async () => {
     expect(await cachingOf(() => import('./services'))).toEqual([
-      { keyParts: [...prefix, 'service-summaries'], tags: ['services'], revalidate: 3600 },
+      { keyParts: [...prefix, 'service-pages'], tags: ['services'], revalidate: 3600 },
+      { keyParts: [...prefix, 'built-service-slugs'], revalidate: false },
     ]);
   });
 

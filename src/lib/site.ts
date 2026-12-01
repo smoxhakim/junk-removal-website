@@ -40,11 +40,35 @@ export const NO_TRUST_FACTS: Readonly<TrustFacts> = Object.freeze({
 /** An active service as the homepage lists it. */
 export type ServiceSummary = { slug: string; name: string; description: string | null };
 
+/** One step of a service's process (Service.processSteps). */
+export type ProcessStep = { title: string; body: string };
+
+/**
+ * An active service as its page (/services/[slug]) shows it. Each field the
+ * owner has not filled in is null (or an empty list) and the page shows a
+ * marked placeholder in its place.
+ */
+export type ServicePage = {
+  slug: string;
+  name: string;
+  shortDescription: string | null;
+  /** Markdown, rendered by src/components/markdown.tsx (never as HTML). */
+  longDescription: string | null;
+  processSteps: ProcessStep[];
+  /** Markdown, like longDescription. */
+  pricingGuidance: string | null;
+  /** An https URL on an allowed image host (next.config.js images.remotePatterns). */
+  heroImage: string | null;
+};
+
 /** An active town (ServiceArea row) as the homepage lists it. */
 export type Town = { slug: string; name: string };
 
 /** Contact page; Task 7 adds the quote form to it. */
 export const QUOTE_HREF = '/contact';
+
+/** Every active service, the parent of /services/[slug]. */
+export const SERVICES_INDEX_HREF = '/services';
 
 /** Site navigation. Every href here must be a route that exists. */
 export const NAV_ITEMS: NavItem[] = [
@@ -53,9 +77,8 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 /**
- * Service pages (/services/[slug]) are a stub that always 404s until Task 5.
- * While false, the Services menu is never shown, so an active Service row
- * (isActive defaults to true) cannot put dead links in the navigation.
- * Task 5 sets this to true when the pages ship.
+ * Service pages (/services, /services/[slug]) exist since Task 5, so service
+ * names link to them: homepage cards, the Services menu and the footer. Set to
+ * false to hide every service link (the pages themselves stay).
  */
-export const SERVICE_PAGES_LIVE = false;
+export const SERVICE_PAGES_LIVE = true;

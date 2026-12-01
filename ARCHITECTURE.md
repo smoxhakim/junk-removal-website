@@ -197,7 +197,7 @@ Singleton-ish table (supports a second row if the business expands locations lat
 
 ## System components
 
-- **Public site (Next.js App Router, SSG/ISR):** homepage, service pages, location pages, location×service pages, blog, reviews, gallery, contact. Rendered statically at build/revalidate time; location and combo pages generated from DB rows via `generateStaticParams` + ISR (`revalidate` on content change via on-demand revalidation triggered from admin saves).
+- **Public site (Next.js App Router, SSG/ISR):** homepage, service pages (`/services` index + `/services/[slug]`), location pages, location×service pages, blog, reviews, gallery, contact. Rendered statically at build/revalidate time; location and combo pages generated from DB rows via `generateStaticParams` + ISR (`revalidate` on content change via on-demand revalidation triggered from admin saves).
 - **Admin app (`/admin/*`, Next.js, auth-gated, dynamic rendering):** lead inbox, content editors (locations, services, reviews, blog, settings), photo library, audit log, dashboard stats, new-market wizard.
 - **API layer (Route Handlers under `/app/api`):** public lead/estimate/upload/tracking endpoints, admin CRUD endpoints, cron endpoints, webhook receivers.
 - **Database (Postgres via Neon + Prisma):** single source of truth for all content and lead data.
@@ -336,7 +336,7 @@ All public endpoints are rate-limited (Upstash) and Zod-validated. Admin endpoin
 2. Core schema v1: `BusinessProfile`, `Service`, `ServiceArea` (static list, no dynamic routing yet), `QuoteRequest`, `LeadPhoto` (schema only, upload comes Phase 3). *(1 day)*
 3. Design system: Tailwind config, shared layout, header/footer, sticky mobile call bar, base components (button, card, section). *(2 days)*
 4. Homepage (hero, services overview, service-area summary, trust signals, CTA). *(1.5 days)*
-5. Service pages (static, 4–6 pages from `Service` table, including process steps + pricing guidance + CTA). *(2 days)*
+5. Service pages (static, 4–6 pages from `Service` table, including process steps + pricing guidance + CTA), plus a `/services` index listing every service with a page (the parent of `/services/[slug]`). *(2 days)*
 6. Static service-areas page (single page listing all towns, from `ServiceArea` table, no individual pages yet). *(0.5 day)*
 7. Contact page: map embed, hours, phone/email, quote form. *(1 day)*
 8. Quote request form + `/api/leads` route: Zod validation, honeypot, Upstash rate limit, writes to DB, sends Resend email to owner. *(1.5 days)*

@@ -25,6 +25,10 @@ describe('site chrome imports', () => {
     '@/components/home/service-area-summary',
     '@/components/home/crew',
     '@/components/home/closing-cta',
+    '@/components/markdown',
+    '@/components/services/service-hero',
+    '@/components/services/service-sections',
+    '@/lib/service-content',
   ])(
     '%s loads without a database client',
     async (path) => {

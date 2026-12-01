@@ -176,18 +176,26 @@ describe('ServicesOverview', () => {
     expect(html(<ServicesOverview services={[]} />)).toBe('');
   });
 
-  it('shows each active service as a card with its name and description, not linked', () => {
-    const markup = html(<ServicesOverview services={services} />);
+  it('shows each active service as a card with its name and description, not linked when links are off', () => {
+    const markup = html(<ServicesOverview services={services} linkToPages={false} />);
     expect(markup).toContain('<h3 class="[overflow-wrap:anywhere]">Fixture cleanouts</h3>');
     expect(markup).toContain('Fixture description.');
     expect(markup.match(/<li>/g)).toHaveLength(2);
-    expect(markup).not.toContain('/services/');
+    expect(markup).not.toContain('/services');
     expect(markup).toContain('class="reveal"');
   });
 
-  it('links the names once service pages are live (Task 5)', () => {
-    const markup = html(<ServicesOverview services={services} linkToPages />);
+  it('links the names and the list of all services by default (service pages are live)', () => {
+    const markup = html(<ServicesOverview services={services} />);
     expect(markup).toMatch(/<a[^>]*href="\/services\/fixture-cleanouts"[^>]*>Fixture cleanouts<\/a>/);
+    expect(markup).toMatch(/<a[^>]*href="\/services"[^>]*>See all services<\/a>/);
+    expect(markup).toContain('<h2 id="services-heading">Services</h2>');
+  });
+
+  it('takes its own heading on a service page ("Other services")', () => {
+    const markup = html(<ServicesOverview services={services} heading="Other services" headingId="other-services-heading" />);
+    expect(markup).toContain('aria-labelledby="other-services-heading"');
+    expect(markup).toContain('<h2 id="other-services-heading">Other services</h2>');
   });
 });
 

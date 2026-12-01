@@ -67,3 +67,16 @@ export const CACHE_KEY_PREFIX = ['public-content', CONTENT_SCHEMA_VERSION, proce
 export function cachedRead<T>(key: string, tag: CacheTag, read: () => Promise<T>): () => Promise<T> {
   return cache(unstable_cache(read, [...CACHE_KEY_PREFIX, key], { tags: [tag], revalidate: CONTENT_REVALIDATE_SECONDS }));
 }
+
+/**
+ * A read taken once per build and kept for that deployment's life: no
+ * revalidation period and no tag, so neither ISR nor revalidateTag refreshes
+ * it. For facts the build itself fixes, such as which dynamic pages it
+ * prerendered. The build fills the entry; at runtime it is only read (the
+ * build-scoped key means a deployment never sees another build's entry). If
+ * the data cache is cleared while a deployment runs, the next request reads
+ * the database once more, so clear it only together with a redeploy.
+ */
+export function buildTimeRead<T>(key: string, read: () => Promise<T>): () => Promise<T> {
+  return cache(unstable_cache(read, [...CACHE_KEY_PREFIX, key], { revalidate: false }));
+}

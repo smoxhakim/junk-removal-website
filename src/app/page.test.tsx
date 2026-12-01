@@ -102,11 +102,12 @@ describe('homepage without a dialable phone (QA-001)', () => {
   });
 });
 
-describe('services while service pages are not live (SERVICE_PAGES_LIVE = false)', () => {
-  it('lists service names without linking to /services/', async () => {
+describe('services now that service pages are live (SERVICE_PAGES_LIVE = true)', () => {
+  it('links each service card to its page and offers the list of all services', async () => {
     const markup = await render();
-    expect(markup).toContain('Fixture cleanouts');
-    expect(markup).not.toContain('/services/');
+    expect(markup).toMatch(/<a[^>]*href="\/services\/fixture-cleanouts"[^>]*>Fixture cleanouts<\/a>/);
+    expect(markup).toMatch(/<a[^>]*href="\/services\/fixture-hauling"[^>]*>Fixture hauling<\/a>/);
+    expect(markup).toMatch(/<a[^>]*href="\/services"[^>]*>See all services<\/a>/);
   });
 });
 

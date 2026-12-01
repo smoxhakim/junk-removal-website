@@ -1,31 +1,21 @@
 import { cache } from 'react';
-import type { PrismaClient } from '@/generated/prisma/client';
-import { CACHE_TAGS, cachedRead } from '@/lib/cached-read';
-import { prisma } from '@/lib/prisma';
+import { getServicePages } from '@/lib/services';
 import { SERVICE_PAGES_LIVE, type NavItem } from '@/lib/site';
 
-// Server-only loader for the "Services" menu. The static navigation lives in
-// src/lib/site.ts.
+// Server-only loader for the service links in the header and the footer. The
+// static navigation lives in src/lib/site.ts.
 
-type ServiceReader = { service: Pick<PrismaClient['service'], 'findMany'> };
-
-/** Active services as menu links (the menu is hidden when the list is empty). */
-export async function findActiveServices(db: ServiceReader): Promise<NavItem[]> {
-  const rows = await db.service.findMany({
-    where: { isActive: true },
-    select: { slug: true, name: true },
-    orderBy: { name: 'asc' },
-  });
-  return rows.map((row) => ({ href: `/services/${row.slug}`, label: row.name }));
+/** A service page as a menu link. */
+export function toServiceLink(service: { slug: string; name: string }): NavItem {
+  return { href: `/services/${service.slug}`, label: service.name };
 }
 
-const readActiveServices = cachedRead('nav-services', CACHE_TAGS.services, () => findActiveServices(prisma));
-
 /**
- * Cached (data cache, hourly, tag "services"): shared by the layout and pages.
- * Returns no links (and reads nothing) until service pages exist: see
- * SERVICE_PAGES_LIVE.
+ * Active services as menu links, from the same cached list as the service
+ * pages (data cache, hourly, tag "services"); shared by the layout and pages.
+ * Empty (the menus are then hidden) when no service is active, and while
+ * SERVICE_PAGES_LIVE is false.
  */
 export const getActiveServices = cache(async (): Promise<NavItem[]> =>
-  SERVICE_PAGES_LIVE ? readActiveServices() : [],
+  SERVICE_PAGES_LIVE ? (await getServicePages()).map(toServiceLink) : [],
 );
