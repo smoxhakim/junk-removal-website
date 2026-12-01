@@ -1,6 +1,12 @@
 import 'dotenv/config';
 import { afterAll, describe, expect, it } from 'vitest';
-import { PLACEHOLDER_SERVICE_AREAS, SEED_BUSINESS_PROFILE_ID, SEED_SERVICES } from '../../prisma/seed-data';
+import {
+  DRAFT_SERVICE_COPY,
+  PLACEHOLDER_SERVICE_AREAS,
+  SEED_BUSINESS_PROFILE_ID,
+  SEED_SERVICES,
+  type SeedServiceSlug,
+} from '../../prisma/seed-data';
 import { seedDatabase } from '../../prisma/seed-database';
 import { canWriteToDatabase } from './local-db';
 
@@ -58,8 +64,18 @@ describe.skipIf(!canWriteToDatabase())('dev seed (database)', () => {
       }
 
       const services = await tx.service.findMany({ where: { id: { in: SEED_SERVICE_IDS } } });
+      expect(services).toHaveLength(6);
       for (const service of services) {
-        expect(service).toMatchObject({ longDescription: '', processSteps: [], pricingGuidance: null, heroImage: null, isActive: true });
+        const draft = DRAFT_SERVICE_COPY[service.slug as SeedServiceSlug];
+        expect(service).toMatchObject({
+          longDescription: draft.longDescription,
+          processSteps: draft.processSteps,
+          pricingGuidance: null,
+          heroImage: null,
+          isActive: true,
+          metaTitle: null,
+          metaDescription: null,
+        });
       }
       const areas = await tx.serviceArea.findMany({ where: { id: { in: SEED_AREA_IDS } } });
       for (const area of areas) {
