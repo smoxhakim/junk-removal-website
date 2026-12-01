@@ -141,7 +141,7 @@ export function createLeadsHandler(deps: LeadsDeps) {
     }
 
     // Honeypot: a person never sees the field. Answer like a success, keep nothing.
-    const honeypot = (body as Record<string, unknown>).website;
+    const honeypot = (body as Record<string, unknown>).qf_hp;
     if (honeypot !== undefined && honeypot !== null && honeypot !== '') {
       console.warn('[leads] honeypot filled: nothing stored or sent');
       // Same status as a stored lead, so a bot cannot tell it was caught.

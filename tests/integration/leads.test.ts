@@ -59,7 +59,7 @@ const valid = {
   address: '1 Fixture Way',
   service: 'fixture-lead-service',
   description: 'Fixture couch',
-  website: '',
+  qf_hp: '',
   utm_source: 'fixture',
   utm_medium: 'cpc',
   utm_campaign: 'fixture-campaign',
@@ -136,7 +136,7 @@ describe.skipIf(!canWriteToDatabase())('POST /api/leads (database)', () => {
 
   it('honeypot: stores no row and sends nothing', async () => {
     await inRollback(async (tx) => {
-      const { response, notify } = post(tx, { ...valid, website: 'https://spam.example' });
+      const { response, notify } = post(tx, { ...valid, qf_hp: 'https://spam.example' });
       expect((await response).status).toBe(201);
       expect(await tx.quoteRequest.count({ where: { name: 'Fixture Lead' } })).toBe(0);
       expect(notify).not.toHaveBeenCalled();

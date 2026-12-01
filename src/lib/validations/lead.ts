@@ -16,7 +16,7 @@ export const LEAD_LIMITS = {
   zip: 10,
   service: 100,
   description: 2000,
-  website: 500,
+  qf_hp: 500,
   utm: 200,
 } as const;
 
@@ -105,7 +105,7 @@ export const leadSchema = z.strictObject({
    * before validating and answers a filled one like a success without storing
    * or sending anything.
    */
-  website: z.string().max(LEAD_LIMITS.website).optional(),
+  qf_hp: z.string().max(LEAD_LIMITS.qf_hp).optional(),
   utm_source: utmField,
   utm_medium: utmField,
   utm_campaign: utmField,

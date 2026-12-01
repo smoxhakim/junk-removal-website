@@ -145,7 +145,7 @@ JSON to `POST /api/leads` (`src/lib/leads/handler.ts`), which:
    only requests the 10-minute window allows); over the limit it answers `429` with
    `Retry-After`. If Upstash is not configured, unreachable or slower than 1.5 s, the
    request goes through and an error is logged: a lost lead costs more than a missed limit;
-3. answers a filled honeypot field (`website`) like a success (`201`), storing and sending nothing;
+3. answers a filled honeypot field (`qf_hp`) like a success (`201`), storing and sending nothing;
 4. validates with the shared Zod schema (`src/lib/validations/lead.ts`): name, phone (10 US
    digits) and ZIP required; email, address, service and description optional; every
    field trimmed and length-limited; unknown fields rejected; utm_* values are cleaned (never

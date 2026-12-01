@@ -76,7 +76,7 @@ const EMPTY: LeadFormValues = {
   email: '',
   address: '',
   description: '',
-  website: '',
+  qf_hp: '',
 };
 
 export function QuoteForm({ services, defaultService, phone, labelledBy }: QuoteFormProps) {
@@ -128,7 +128,7 @@ export function QuoteForm({ services, defaultService, phone, labelledBy }: Quote
       const response = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...values, website: values.website ?? '', ...readUtm() }),
+        body: JSON.stringify({ ...values, qf_hp: values.qf_hp ?? '', ...readUtm() }),
       });
       const body = (await response.json().catch(() => null)) as
         | { ok?: boolean; error?: string; fieldErrors?: Partial<Record<LeadFormField, string>> }
@@ -273,9 +273,9 @@ export function QuoteForm({ services, defaultService, phone, labelledBy }: Quote
       )}
 
       {/* Honeypot: hidden from people and from screen readers; bots that fill it are ignored. */}
-      <div aria-hidden="true" className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
-        <label htmlFor={id('website')}>Leave this field empty</label>
-        <input id={id('website')} type="text" tabIndex={-1} autoComplete="off" {...register('website')} />
+      <div aria-hidden="true" inert className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
+        <label htmlFor={id('qf_hp')}>Leave this field empty</label>
+        <input id={id('qf_hp')} type="text" tabIndex={-1} autoComplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" {...register('qf_hp')} />
       </div>
 
       <Button type="submit" loading={isSubmitting} className="w-full">

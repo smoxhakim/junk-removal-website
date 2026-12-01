@@ -47,6 +47,18 @@ afterEach(() => {
 });
 
 describe('QuoteForm', () => {
+  it('keeps the honeypot out of the tab order and the accessibility tree, with a name browsers do not autofill', () => {
+    setup();
+    const trap = document.querySelector<HTMLInputElement>('input[name="qf_hp"]');
+    expect(trap).not.toBeNull();
+    expect(trap?.tabIndex).toBe(-1);
+    expect(trap?.getAttribute('autocomplete')).toBe('off');
+    const wrapper = trap?.closest('[aria-hidden="true"]');
+    expect(wrapper).not.toBeNull();
+    expect(wrapper?.hasAttribute('inert')).toBe(true);
+    expect(screen.queryByRole('textbox', { name: 'Leave this field empty' })).toBeNull();
+  });
+
   it('is a named form with labelled fields, optional ones marked', () => {
     setup();
     expect(screen.getByRole('form', { name: 'Get a free quote' })).toBeTruthy();
@@ -97,7 +109,7 @@ describe('QuoteForm', () => {
     expect(url).toBe('/api/leads');
     expect(init?.method).toBe('POST');
     expect(new Headers(init?.headers).get('content-type')).toBe('application/json');
-    expect(JSON.parse(String(init?.body))).toMatchObject({ name: 'Fixture Person', phone: '617-555-0123', zip: '02139', website: '' });
+    expect(JSON.parse(String(init?.body))).toMatchObject({ name: 'Fixture Person', phone: '617-555-0123', zip: '02139', qf_hp: '' });
 
     resolve(await reply(201, { ok: true }));
     const status = await screen.findByText('Quote request received');
