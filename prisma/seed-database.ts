@@ -8,7 +8,13 @@
 // Otherwise every seed row is upserted by its fixed id: re-running resets the
 // seed rows to these values and never adds duplicates.
 import { Prisma } from '../src/generated/prisma/client';
-import { PLACEHOLDER_SERVICE_AREAS, SEED_BUSINESS_PROFILE_ID, SEED_SERVICES, seedBusinessProfile } from './seed-data';
+import {
+  DRAFT_SERVICE_COPY,
+  PLACEHOLDER_SERVICE_AREAS,
+  SEED_BUSINESS_PROFILE_ID,
+  SEED_SERVICES,
+  seedBusinessProfile,
+} from './seed-data';
 
 export type SeedResult =
   | { ok: true; profileName: string; services: number; serviceAreas: number }
@@ -47,10 +53,12 @@ export async function seedDatabase(tx: Prisma.TransactionClient): Promise<SeedRe
   // Every other column is set explicitly too, so a re-run also clears anything
   // added to a seed row by hand.
   for (const { id, ...service } of SEED_SERVICES) {
+    const draft = DRAFT_SERVICE_COPY[service.slug];
     const values = {
       ...service,
-      longDescription: '',
-      processSteps: [],
+      // Draft copy for the owner to review (see prisma/seed-data.ts).
+      longDescription: draft.longDescription,
+      processSteps: draft.processSteps,
       pricingGuidance: null,
       heroImage: null,
       isActive: true,

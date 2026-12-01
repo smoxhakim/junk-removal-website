@@ -108,7 +108,7 @@ describe.skipIf(!canWriteToDatabase())('core schema v1 (database)', () => {
     const prisma = await db();
     const service = await prisma.service.create({ data: serviceData('relations') });
     const area = await prisma.serviceArea.create({ data: areaData('relations', ['02139']) });
-    const lead = await prisma.quoteRequest.create({
+    const created = await prisma.quoteRequest.create({
       data: {
         name: `${run} lead`,
         phone: '617-555-0101',
@@ -119,6 +119,12 @@ describe.skipIf(!canWriteToDatabase())('core schema v1 (database)', () => {
         estimatedPriceMax: '300.50',
         photos: { create: [{ url: 'https://example.com/a.jpg', storageKey: `${run}/a.jpg` }] },
       },
+    });
+    // Read the relations in their own query: an `include` on the nested create
+    // makes Prisma's pg adapter send overlapping queries on the transaction's
+    // single client, which node-postgres deprecates (removed in pg@9).
+    const lead = await prisma.quoteRequest.findUniqueOrThrow({
+      where: { id: created.id },
       include: { service: true, location: true, photos: true },
     });
 

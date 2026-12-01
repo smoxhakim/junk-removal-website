@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { afterAll, describe, expect, it } from 'vitest';
 import { findProfileSnapshot } from '@/lib/business-profile';
 import { findActiveTowns } from '@/lib/service-areas';
-import { findServiceSummaries } from '@/lib/services';
+import { findServicePages, toServiceSummary } from '@/lib/services';
 import { NO_TRUST_FACTS } from '@/lib/site';
 import { canWriteToDatabase } from './local-db';
 
@@ -31,7 +31,7 @@ describe.skipIf(!canWriteToDatabase())('homepage data (database)', () => {
           await tx.service.deleteMany();
           await tx.serviceArea.deleteMany();
 
-          expect(await findServiceSummaries(tx)).toEqual([]);
+          expect(await findServicePages(tx)).toEqual([]);
           expect(await findActiveTowns(tx)).toEqual([]);
           expect((await findProfileSnapshot(tx)).facts).toEqual(NO_TRUST_FACTS);
 
@@ -74,7 +74,7 @@ describe.skipIf(!canWriteToDatabase())('homepage data (database)', () => {
             },
           });
 
-          expect(await findServiceSummaries(tx)).toEqual([
+          expect((await findServicePages(tx)).map(toServiceSummary)).toEqual([
             { slug: 'fixture-alpha', name: 'Fixture alpha', description: 'Fixture alpha description.' },
             { slug: 'fixture-zeta', name: 'Fixture zeta', description: 'Fixture zeta description.' },
           ]);

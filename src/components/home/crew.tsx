@@ -1,8 +1,8 @@
 import { Container } from '@/components/container';
 import { PhotoSlot } from '@/components/photo-slot';
 import { Reveal } from '@/components/reveal';
+import { Section } from '@/components/section';
 import { COPY_PLACEHOLDER_TEXT, type HomeContent } from '@/lib/home-content';
-import { HomeSection } from './home-section';
 import { PlaceholderNote } from './placeholder-note';
 
 type CrewProps = Pick<HomeContent, 'crewIntro' | 'crewPhotos'>;
@@ -14,7 +14,7 @@ type CrewProps = Pick<HomeContent, 'crewIntro' | 'crewPhotos'>;
  */
 export function Crew({ crewIntro, crewPhotos }: CrewProps) {
   return (
-    <HomeSection aria-labelledby="crew-heading">
+    <Section aria-labelledby="crew-heading">
       <Container>
         <Reveal className="grid gap-xl lg:grid-cols-2 lg:items-center">
           <div>
@@ -41,6 +41,6 @@ export function Crew({ crewIntro, crewPhotos }: CrewProps) {
           </div>
         </Reveal>
       </Container>
-    </HomeSection>
+    </Section>
   );
 }

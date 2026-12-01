@@ -1,6 +1,6 @@
 import { Container } from '@/components/container';
 import { Reveal } from '@/components/reveal';
-import { HomeSection } from './home-section';
+import { Section } from '@/components/section';
 
 // Plain sentences, no promise the owner has not confirmed (no times, prices or
 // photo quotes). A phone call is offered only when a dialable number exists.
@@ -15,7 +15,7 @@ export function howItWorksSteps(canCall: boolean) {
 /** DESIGN.md: plain-sentence "How it works" in three numbered steps; the numbers are brick marks. */
 export function HowItWorks({ canCall }: { canCall: boolean }) {
   return (
-    <HomeSection aria-labelledby="how-it-works-heading">
+    <Section aria-labelledby="how-it-works-heading">
       <Container>
         <Reveal>
           <h2 id="how-it-works-heading">How it works</h2>
@@ -31,6 +31,6 @@ export function HowItWorks({ canCall }: { canCall: boolean }) {
           </ol>
         </Reveal>
       </Container>
-    </HomeSection>
+    </Section>
   );
 }

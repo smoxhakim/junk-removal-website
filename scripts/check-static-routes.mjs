@@ -6,12 +6,13 @@
 // turn every page into a per-request render. The build would still pass, so
 // this reads the build's own prerender manifest instead.
 //
-// It also checks that the 404 page (/_not-found) stays prerendered, that
-// /services/[slug] never renders on demand, and that the dev-only
-// /dev/design-system is a 404 in production. Add each new public
+// It also checks that every /services/<slug> page the build found is
+// prerendered with ISR, that the 404 page (/_not-found) stays prerendered,
+// that /services/[slug] never renders an unknown slug on demand, and that the
+// dev-only /dev/design-system is a 404 in production. Add each new public
 // route to PUBLIC_ROUTES (scripts/public-routes.mjs).
 import { readFileSync } from 'node:fs';
-import { PUBLIC_ROUTES } from './public-routes.mjs';
+import { PUBLIC_ROUTES, SERVICE_PAGE_ROUTE, servicePageRoutes } from './public-routes.mjs';
 
 const MANIFEST = '.next/prerender-manifest.json';
 
@@ -24,7 +25,8 @@ try {
 }
 
 const failures = [];
-for (const route of PUBLIC_ROUTES) {
+const serviceRoutes = servicePageRoutes(manifest);
+for (const route of [...PUBLIC_ROUTES, ...serviceRoutes]) {
   const entry = manifest.routes?.[route];
   if (!entry) {
     failures.push(`${route} is not prerendered (it renders on every request)`);
@@ -47,11 +49,12 @@ else {
   }
 }
 
-// Dynamic segments must not render on demand: an unknown slug is a prebuilt 404
-// instead of a per-request render that runs the root layout's database reads.
-// Task 5: if service pages adopt ISR for services added after a deploy
-// (dynamicParams = true), change this check in the same change.
-const NO_ON_DEMAND_ROUTES = ['/services/[slug]'];
+// Service pages: only the slugs prerendered at build time exist (dynamicParams
+// = false, fallback false). An unknown slug is the prebuilt 404, not a render:
+// with dynamicParams = true, Next renders and stores a 404 for every requested
+// slug (measured in Task 5: 7 files, about 50 KB, per path in
+// .next/server/route-cache). check-layout-cache.mjs asserts nothing is stored.
+const NO_ON_DEMAND_ROUTES = [SERVICE_PAGE_ROUTE];
 for (const route of NO_ON_DEMAND_ROUTES) {
   const entry = manifest.dynamicRoutes?.[route];
   if (!entry) failures.push(`${route} renders on every request (no generateStaticParams)`);
@@ -74,8 +77,12 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
+const serviceNote =
+  serviceRoutes.length > 0
+    ? `${serviceRoutes.length} service pages prerendered with ISR (${serviceRoutes.join(', ')})`
+    : 'no service pages (the Service table had no active row at build time)';
 console.log(
   `check-static-routes: ${PUBLIC_ROUTES.length} public routes prerendered with ISR (${PUBLIC_ROUTES.map(
     (route) => `${route} ${manifest.routes[route].initialRevalidateSeconds}s`,
-  ).join(', ')}); /_not-found is a prerendered 404; ${NO_ON_DEMAND_ROUTES.join(', ')} never renders on demand; /dev/design-system is a 404.`,
+  ).join(', ')}); ${serviceNote}; /_not-found is a prerendered 404; ${NO_ON_DEMAND_ROUTES.join(', ')} never renders an unknown slug on demand; /dev/design-system is a 404.`,
 );

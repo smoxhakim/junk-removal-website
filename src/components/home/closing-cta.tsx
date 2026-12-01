@@ -9,7 +9,7 @@ import { QUOTE_HREF, type BusinessContact } from '@/lib/site';
 /** The closing band: one more way to ask for a quote or call, on a white band between hairlines. */
 export function ClosingCta({ phone }: { phone: BusinessContact['phone'] }) {
   return (
-    <Section aria-labelledby="closing-cta-heading" className="border-t border-hairline bg-surface">
+    <Section band aria-labelledby="closing-cta-heading" className="border-t border-hairline bg-surface">
       <Container>
         <Reveal>
           <h2 id="closing-cta-heading">Have something that needs to go?</h2>

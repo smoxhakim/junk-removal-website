@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { findActiveTowns } from './service-areas';
-import { findServiceSummaries } from './services';
+import { allowedHeroImage, findServicePages, parseProcessSteps, toServiceSummary } from './services';
 import { NO_TRUST_FACTS } from './site';
 import { findProfileSnapshot } from './business-profile';
 import { toTrustFacts } from './trust-facts';
@@ -75,24 +75,114 @@ describe('findProfileSnapshot', () => {
   });
 });
 
-describe('findServiceSummaries', () => {
-  it('lists active services by name with their short description', async () => {
+describe('findServicePages', () => {
+  const row = (overrides: Record<string, unknown>) => ({
+    slug: 'fixture-a',
+    name: 'Fixture A',
+    shortDescription: 'Fixture description.',
+    longDescription: 'Fixture long description.',
+    processSteps: [{ title: 'Fixture step', body: 'Fixture body.' }],
+    pricingGuidance: null,
+    heroImage: null,
+    ...overrides,
+  });
+
+  it('lists active services by name, trimmed, with blank text as null', async () => {
     const findMany = vi.fn().mockResolvedValue([
-      { slug: 'fixture-a', name: 'Fixture A ', shortDescription: ' Fixture description. ' },
-      { slug: 'fixture-b', name: 'Fixture B', shortDescription: '  ' },
+      row({ name: 'Fixture A ', shortDescription: ' Fixture description. ', pricingGuidance: ' Fixture pricing. ' }),
+      row({ slug: 'fixture-b', name: 'Fixture B', shortDescription: '  ', longDescription: ' ', pricingGuidance: '' }),
     ]);
-    expect(await findServiceSummaries({ service: { findMany } } as never)).toEqual([
-      { slug: 'fixture-a', name: 'Fixture A', description: 'Fixture description.' },
-      { slug: 'fixture-b', name: 'Fixture B', description: null },
+    expect(await findServicePages({ service: { findMany } } as never)).toEqual([
+      {
+        slug: 'fixture-a',
+        name: 'Fixture A',
+        shortDescription: 'Fixture description.',
+        longDescription: 'Fixture long description.',
+        processSteps: [{ title: 'Fixture step', body: 'Fixture body.' }],
+        pricingGuidance: 'Fixture pricing.',
+        heroImage: null,
+      },
+      {
+        slug: 'fixture-b',
+        name: 'Fixture B',
+        shortDescription: null,
+        longDescription: null,
+        processSteps: [{ title: 'Fixture step', body: 'Fixture body.' }],
+        pricingGuidance: null,
+        heroImage: null,
+      },
     ]);
-    expect(findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { isActive: true } }));
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { isActive: true }, orderBy: [{ name: 'asc' }, { slug: 'asc' }] }),
+    );
   });
 
   it('skips a service with a blank name and logs it', async () => {
     const warn = warnings();
-    const findMany = vi.fn().mockResolvedValue([{ slug: 'fixture-blank', name: ' ', shortDescription: 'x' }]);
-    expect(await findServiceSummaries({ service: { findMany } } as never)).toEqual([]);
+    const findMany = vi.fn().mockResolvedValue([row({ slug: 'fixture-blank', name: ' ' })]);
+    expect(await findServicePages({ service: { findMany } } as never)).toEqual([]);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('"fixture-blank" omitted'));
+  });
+
+  it('maps to the homepage summary (name and short description)', async () => {
+    const findMany = vi.fn().mockResolvedValue([row({})]);
+    const [page] = await findServicePages({ service: { findMany } } as never);
+    expect(toServiceSummary(page)).toEqual({ slug: 'fixture-a', name: 'Fixture A', description: 'Fixture description.' });
+  });
+});
+
+describe('parseProcessSteps', () => {
+  it('keeps ordered { title, body } steps, trimmed, without extra keys', () => {
+    expect(
+      parseProcessSteps('fixture', [
+        { title: ' First ', body: ' One. ', extra: true },
+        { title: 'Second', body: '' },
+      ]),
+    ).toEqual([
+      { title: 'First', body: 'One.' },
+      { title: 'Second', body: '' },
+    ]);
+    expect(parseProcessSteps('fixture', [])).toEqual([]);
+  });
+
+  it.each([
+    ['not an array', { title: 'x', body: 'y' }],
+    ['a blank title', [{ title: ' ', body: 'y' }]],
+    ['a missing body', [{ title: 'x' }]],
+    ['a string', 'step one'],
+    ['null', null],
+  ])('treats %s as no steps and logs it', (_case, value) => {
+    const warn = warnings();
+    expect(parseProcessSteps('fixture-bad', value)).toEqual([]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('processSteps of "fixture-bad" omitted'));
+  });
+});
+
+describe('allowedHeroImage', () => {
+  it('keeps an https URL on one subdomain of r2.dev', () => {
+    expect(allowedHeroImage('fixture', ' https://pub-fixture.r2.dev/jobs/a.jpg ')).toBe('https://pub-fixture.r2.dev/jobs/a.jpg');
+  });
+
+  it('treats null and blank as no photo, silently', () => {
+    const warn = warnings();
+    expect(allowedHeroImage('fixture', null)).toBeNull();
+    expect(allowedHeroImage('fixture', '  ')).toBeNull();
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    'http://pub-fixture.r2.dev/a.jpg',
+    'https://example.com/a.jpg',
+    'https://a.b.r2.dev/a.jpg',
+    'https://r2.dev.example.com/a.jpg',
+    'javascript:alert(1)',
+    'data:image/png;base64,AAAA',
+    '/local/a.jpg',
+    'not a url',
+  ])('drops %s and logs it', (url) => {
+    const warn = warnings();
+    expect(allowedHeroImage('fixture-img', url)).toBeNull();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('heroImage of "fixture-img" omitted'));
   });
 });
 

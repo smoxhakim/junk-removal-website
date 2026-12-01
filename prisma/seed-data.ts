@@ -1,6 +1,7 @@
 // Development data for `npm run db:seed` (local databases only): one FICTIONAL
-// BusinessProfile, six services with fictional one-line descriptions, and a
-// PLACEHOLDER list of real towns (see below).
+// BusinessProfile, six services with fictional one-line descriptions and DRAFT
+// page copy for the owner to review, and a PLACEHOLDER list of real towns (see
+// below).
 //
 // None of this describes a real business. It exists so pages can be built
 // before the owner supplies real details, and every value is replaced when
@@ -38,10 +39,10 @@ export const seedBusinessProfile = {
 };
 
 // ─── Services ────────────────────────────────────────────────────────────────
-// The six service types named in PRD.md Phase 1. Only name, slug and a one-line
-// shortDescription (FICTIONAL wording, replaced by the owner's own). No pricing,
-// no images; longDescription and processSteps are required columns, so they
-// hold an empty string and an empty list (service pages are Task 5).
+// The six service types named in PRD.md Phase 1: name, slug and a one-line
+// shortDescription (FICTIONAL wording, replaced by the owner's own), plus the
+// DRAFT long description and process steps below. No pricing, no images, no
+// meta fields: those stay null until the owner supplies them.
 // Fixed ids (…0101-…0106) so re-running the seed updates these rows.
 
 export const SEED_SERVICES = [
@@ -82,6 +83,98 @@ export const SEED_SERVICES = [
     shortDescription: 'Removing branches, brush and other yard waste.',
   },
 ] as const;
+
+export type SeedServiceSlug = (typeof SEED_SERVICES)[number]['slug'];
+
+// ─── Service page copy: DRAFT FOR THE OWNER TO REVIEW ────────────────────────
+// Written by the developer so the service pages can be built and reviewed; not
+// approved by the owner. The owner rewrites or approves every word before
+// launch. Rules this draft follows (CLAUDE.md "No fake data"):
+// - It says what each service is and how a job goes, nothing more.
+// - No timing promises, prices, ratings, licence or insurance claims, eco or
+//   donation claims, photo quotes or guarantees.
+// - No lists of items taken or refused: what goes and what stays is an owner
+//   fact (src/lib/service-content.ts shows a placeholder until it is supplied).
+// longDescription is Markdown (paragraphs separated by a blank line).
+// processSteps is the column's shape: an ordered array of { title, body }.
+
+export type ProcessStep = { title: string; body: string };
+
+export const DRAFT_SERVICE_COPY: Record<SeedServiceSlug, { longDescription: string; processSteps: ProcessStep[] }> = {
+  'residential-cleanouts': {
+    longDescription: [
+      'A residential cleanout clears unwanted things out of a home: one room, a basement, an attic, a garage or the whole house.',
+      'You show the crew what goes and what stays. They carry the items out, load them onto the truck and take them away.',
+      'People book one before a move, during a renovation, when a room needs a new use, or simply to get space back.',
+    ].join('\n\n'),
+    processSteps: [
+      { title: 'Tell us what needs to go', body: 'Use the quote form to describe what needs to go and where it is in the home.' },
+      { title: 'Get a quote', body: 'We reply with a quote for the job.' },
+      { title: 'Walk the crew through', body: 'On the day, show the crew each room and point out what to take and what to leave.' },
+      { title: 'We load it and haul it away', body: 'The crew carries everything out, loads the truck and takes it away.' },
+    ],
+  },
+  'commercial-cleanouts': {
+    longDescription: [
+      'A commercial cleanout clears unwanted furniture, fixtures and other items out of a business space: an office, a storefront, a stockroom or a unit between tenants.',
+      'The job is planned with you: when the crew can work in the space, how they get in, and any building rules they need to follow, such as a loading dock or an elevator booking.',
+    ].join('\n\n'),
+    processSteps: [
+      { title: 'Describe the space', body: 'Use the quote form to tell us what needs to go, where the space is and how to get in.' },
+      { title: 'Get a quote', body: 'We reply with a quote for the job.' },
+      { title: 'Agree on the plan', body: 'We agree on when the crew can work and the building rules they need to follow.' },
+      { title: 'We clear the space', body: 'The crew carries the items out, loads the truck and takes them away.' },
+    ],
+  },
+  'furniture-appliance-removal': {
+    longDescription: [
+      'Furniture and appliance removal takes away the furniture and household appliances you no longer want, one piece or several.',
+      'Show the crew where each piece is. They carry it out, load it onto the truck and take it away.',
+      'It can be a job on its own or part of a larger cleanout.',
+    ].join('\n\n'),
+    processSteps: [
+      { title: 'Tell us what needs to go', body: 'Use the quote form to describe each piece and where it is.' },
+      { title: 'Get a quote', body: 'We reply with a quote for the job.' },
+      { title: 'We haul it away', body: 'On the day, the crew carries each piece out, loads the truck and takes it away.' },
+    ],
+  },
+  'estate-hoarding-cleanouts': {
+    longDescription: [
+      'An estate cleanout clears a home after a death or a move into care, often while a family is settling the estate. A hoarding cleanout clears a home where belongings have built up over many years.',
+      'Both are planned with the family. You decide what is kept, what is set aside for relatives and what goes, and the crew works around those decisions.',
+      'Tell us about the home and anything that needs special handling, and we plan the job with you.',
+    ].join('\n\n'),
+    processSteps: [
+      { title: 'Tell us about the home', body: 'Use the quote form to describe the home and what needs to go.' },
+      { title: 'Get a quote', body: 'We reply with a quote for the job.' },
+      { title: 'Set aside what stays', body: 'Mark or set aside everything the family is keeping, so the crew knows what to leave.' },
+      { title: 'We clear the home', body: 'The crew carries out what goes, loads the truck and takes it away.' },
+    ],
+  },
+  'construction-debris-removal': {
+    longDescription: [
+      'Construction debris removal hauls away what is left over after renovation or building work, from a single room to a larger project.',
+      'It suits homeowners finishing a renovation and contractors clearing a site.',
+      'Tell us what the debris is, roughly how much there is and where it is on the property.',
+    ].join('\n\n'),
+    processSteps: [
+      { title: 'Describe the debris', body: 'Use the quote form to tell us what the debris is, roughly how much there is and where it is.' },
+      { title: 'Get a quote', body: 'We reply with a quote for the job.' },
+      { title: 'We load it and haul it away', body: 'The crew loads the debris onto the truck and takes it away.' },
+    ],
+  },
+  'yard-waste-removal': {
+    longDescription: [
+      'Yard waste removal takes away what builds up in a yard or garden, for example after a seasonal cleanup, pruning or a storm.',
+      'Show the crew where the yard waste is. They load it onto the truck and take it away.',
+    ].join('\n\n'),
+    processSteps: [
+      { title: 'Tell us what needs to go', body: 'Use the quote form to describe the yard waste and where it is on the property.' },
+      { title: 'Get a quote', body: 'We reply with a quote for the job.' },
+      { title: 'We load it and haul it away', body: 'The crew loads the yard waste onto the truck and takes it away.' },
+    ],
+  },
+};
 
 // ─── Service areas: PLACEHOLDER COVERAGE ─────────────────────────────────────
 // Real Greater Boston town names with their state and county, but NOT the

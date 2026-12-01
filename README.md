@@ -36,6 +36,12 @@ src/components/ui/        Base components (shadcn/ui "new-york", Tailwind 3, res
 src/components/site/      Site chrome: header, footer, call bar, wordmark, nav, phone links, call button
 src/components/home/      Homepage sections: hero (+ quote panel, trust facts), how it works,
                           services, where we work, the crew, closing call to action
+src/app/services/         /services (every service with a page) and /services/[slug] (one page per
+                          active Service row; see "Service pages" below)
+src/components/services/  Service page sections: hero, about, how it works, what goes and what
+                          stays, pricing (the page also reuses homepage sections)
+src/components/markdown.tsx  Owner Markdown (Service.longDescription, pricingGuidance) as escaped
+                          React elements: a small fixed subset, never HTML
 src/components/           Layout and design pieces: container, section, photo-slot,
                           brick-background, reveal
 src/lib/                  Shared server utilities (Prisma client, validation schemas, cached
@@ -43,6 +49,8 @@ src/lib/                  Shared server utilities (Prisma client, validation sch
                           services menu, `cn`); site.ts holds DB-free constants and view types
 src/lib/home-content.ts   Homepage content only the owner can supply (hero photo, crew intro and
                           portraits); null until supplied, shown as marked placeholders
+src/lib/service-content.ts  "What goes / what stays" lists per service (owner facts, no Service
+                          column yet); empty until supplied, shown as a marked placeholder
 src/generated/prisma/     Generated Prisma client (gitignored, built by `prisma generate`)
 components.json           shadcn/ui config for Tailwind 3: add components with
                           `npx shadcn@4.23.1 add <name>`; never run `shadcn init` (it writes Tailwind v4 CSS).
@@ -95,14 +103,34 @@ docker run -d --name junk-removal-postgres -p 127.0.0.1:5433:5432 \
 | `npm run dev` | Dev server |
 | `npm run build` | `prisma generate` + production build. Needs `DATABASE_URL` and a reachable database every time: the root layout reads the business profile and services at build time |
 | `npm run vercel-build` | Used by Vercel: generate + `prisma migrate deploy` + build |
-| `npm run check:static` | After a build: fails unless `/`, `/service-areas` and `/contact` are prerendered with ISR, the 404 page stays prerendered, `/services/[slug]` never renders on demand, and `/dev/design-system` is a 404 |
-| `npm run check:layout-cache` | After a build: starts a temporary copy of the build with its cached pages removed and the database unreachable, then fails unless every public page and the 404 page render on demand from the data cache (identical to the build's HTML) and POSTs are answered without errors. Never touches `.next` itself |
+| `npm run check:static` | After a build: fails unless `/`, `/service-areas`, `/contact`, `/services` and every `/services/<slug>` the build found are prerendered with ISR, the 404 page stays prerendered, `/services/[slug]` never renders an unknown slug on demand, and `/dev/design-system` is a 404 |
+| `npm run check:layout-cache` | After a build: starts a temporary copy of the build with its cached pages removed and the database unreachable, then fails unless every public page, every prerendered service page and the 404 page render on demand from the data cache (identical to the build's HTML), POSTs are answered without errors, and an unknown service slug gets the 404 page without anything stored for its path. Never touches `.next` itself |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint (Next.js core-web-vitals + TypeScript rules) |
 | `npm test` | Vitest; DB integration tests run only when `DATABASE_URL` is set |
 | `npm run prisma:migrate` | Create/apply a dev migration |
 | `npm run prisma:studio` | Browse the database |
-| `npm run db:seed` | Development only: upserts one fictional BusinessProfile, the six PRD service types (name, slug, one-line description) and eight real Greater Boston towns as **placeholder coverage** (the owner has not confirmed which towns are served), in one transaction. Needs the Docker "Local Postgres" setup above: it refuses every host except localhost/127.0.0.1 (so a Neon branch is refused on purpose), production and CI, refuses (writing nothing) a database whose BusinessProfile, Service or ServiceArea tables hold rows it did not write, and is never part of build or CI |
+| `npm run db:seed` | Development only: upserts one fictional BusinessProfile, the six PRD service types (name, slug, one-line description, and **draft** page copy for the owner to review: long description and process steps; no pricing, photos or item lists) and eight real Greater Boston towns as **placeholder coverage** (the owner has not confirmed which towns are served), in one transaction. Needs the Docker "Local Postgres" setup above: it refuses every host except localhost/127.0.0.1 (so a Neon branch is refused on purpose), production and CI, refuses (writing nothing) a database whose BusinessProfile, Service or ServiceArea tables hold rows it did not write, and is never part of build or CI |
+
+## Service pages
+`/services/[slug]` is prerendered for every active Service row at build time, then
+refreshed hourly like every public page (ISR + data cache, tag `services`):
+
+- **Editing** an existing service, or **switching one off**, shows within the cache
+  period (up to about two hours; a switched-off service's page becomes a 404 and its
+  links disappear).
+- **Switching a service on, or adding one, needs a redeploy.** The route uses
+  `dynamicParams = false`: only the slugs prerendered by the build exist, and links
+  (homepage cards, menus, footer, /services) only point at those. With
+  `dynamicParams = true`, Next rendered and stored a 404 for every unknown slug
+  requested (measured in Task 5: 7 files, about 50 KB, per path in
+  `.next/server/route-cache`), so random URLs could fill the cache. The Phase 4 admin
+  adds on-demand revalidation for this.
+- An unknown slug is answered with the prebuilt 404 page: no render, no database query,
+  nothing stored (`npm run check:static` and `npm run check:layout-cache` assert it).
+- The build records which slugs it prerendered in the data cache (never refreshed). Clear
+  `.next/cache` only together with a rebuild. On Vercel this is still to be confirmed: see
+  "Deploy checks" below.
 
 ## Deployment (Vercel + Neon)
 1. Push this repo to GitHub and import it as a Vercel project (framework: Next.js).
@@ -112,6 +140,25 @@ docker run -d --name junk-removal-postgres -p 127.0.0.1:5433:5432 \
 3. Add the remaining environment variables from `.env.example` as each roadmap task needs them.
 4. Custom domain: Vercel project → Settings → Domains → add the domain and set the DNS
    records Vercel shows. SSL certificates are issued automatically.
+
+### Deploy checks
+On the first Vercel deploy (preview, then production), confirm that `buildTimeRead`
+(`src/lib/cached-read.ts`) sees its build-time entry at runtime. The service links depend
+on it: they point only at the slugs the build prerendered. `npm run check:layout-cache`
+proves this for `next start`, not for Vercel's data cache, which may be regional.
+
+- The Services menu, the footer's Services group, the homepage cards and `/services` list
+  every active service.
+- Every service link answers 200 (open each one, or `curl -sI` every `/services/<slug>`
+  from the menu).
+- Repeat once after the deployment has served traffic for over an hour, so the hourly
+  cache has refreshed at least once.
+
+If a service link is missing or answers 404, the runtime did not get the build's entry and
+re-read the slugs from the database. The fallback is to fix the slug list in the build
+output instead of the data cache: a build step that writes the active slugs to a generated
+module (`src/generated/`), read by `generateStaticParams` and by `getServicePages`. Until
+that lands, redeploy after activating or adding a service.
 
 ## Current phase
 **Phase 1 — Core Site & Lead Capture** (see `TODO.md` for task-level status).

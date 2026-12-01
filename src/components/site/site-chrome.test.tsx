@@ -57,9 +57,11 @@ describe('site chrome without a BusinessProfile row', () => {
     expect(footer).toContain('href="/contact"');
   });
 
-  it('hides Services when no service is active', () => {
+  it('hides every Services link when no service has a page (no link to an empty list)', () => {
     expect(header).not.toContain('Services');
-    expect(footer).not.toContain('/services/');
+    expect(footer).not.toContain('Services');
+    expect(header).not.toContain('/services');
+    expect(footer).not.toContain('/services');
   });
 });
 
@@ -128,6 +130,98 @@ describe('a long phone number (BusinessProfile.phone holds up to 32 characters)'
     expect(header).toMatch(/<div class="[^"]*\bflex-wrap\b/);
     expect(header).toMatch(/<a [^>]*class="[^"]*\bgrow basis-36 lg:grow-0 lg:basis-auto\b/);
     expect(header).toMatch(/<div class="ml-auto flex min-w-0 /);
+  });
+});
+
+describe('service links (SERVICE_PAGES_LIVE)', () => {
+  const twoServices = [...services, { href: '/services/fixture-hauling', label: 'Fixture hauling' }];
+  const mobileRow = (markup: string) => markup.match(/<nav aria-label="Main" class="[^"]*lg:hidden[^"]*">[\s\S]*?<\/nav>/)?.[0] ?? '';
+  const desktopNav = (markup: string) => markup.match(/<nav aria-label="Main" class="hidden lg:block">[\s\S]*?<\/nav>/)?.[0] ?? '';
+  const anchor = (markup: string, label: string) => markup.match(new RegExp(`<a [^>]*>${label}</a>`))?.[0] ?? '';
+
+  it('puts Services, Where we work and Contact in one row of plain links below 1024px', () => {
+    const row = mobileRow(html(<SiteHeader contact={contact} services={twoServices} />));
+    expect(row).not.toBe('');
+    const links = [...row.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]);
+    expect(links).toEqual([
+      ['/services', 'Services'],
+      ['/service-areas', 'Where we work'],
+      ['/contact', 'Contact'],
+    ]);
+    // 48px targets (min-h-touch) on every link; no menu, no JavaScript toggle.
+    expect(row.match(/min-h-touch/g)).toHaveLength(3);
+    expect(row).not.toContain('<details');
+  });
+
+  it('opens a Services menu from 1024px with every service page and All services last', () => {
+    const nav = desktopNav(html(<SiteHeader contact={contact} services={twoServices} />));
+    expect(nav).toContain('<details');
+    expect(nav).toMatch(/<summary[^>]*>Services/);
+    const hrefs = [...nav.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+    expect(hrefs).toEqual(['/services/fixture-cleanouts', '/services/fixture-hauling', '/services', '/service-areas', '/contact']);
+    expect(nav).toMatch(/<a [^>]*href="\/services"[^>]*>All services<\/a>/);
+  });
+
+  it('sizes the menu to its longest name (up to 20rem) and pads each item, so names never run together (QA ISSUE-001)', () => {
+    const nav = desktopNav(html(<SiteHeader contact={contact} services={twoServices} />));
+    expect(nav).toMatch(/<ul class="[^"]*\bw-max\b[^"]*\bmin-w-56\b[^"]*\bmax-w-80\b/);
+    const menu = nav.match(/<details[\s\S]*?<\/details>/)?.[0] ?? '';
+    const items = [...menu.matchAll(/<li[^>]*><a [^>]*class="([^"]*)"/g)].map((m) => m[1]);
+    expect(items).toHaveLength(3);
+    for (const classes of items) expect(classes).toMatch(/\bpy-xs\b/);
+  });
+
+  it('marks the Services summary as the current section on /services and service pages only (QA ISSUE-002)', () => {
+    const summary = (path: string) => {
+      pathname.current = path;
+      return desktopNav(html(<SiteHeader contact={contact} services={twoServices} />)).match(/<summary[^>]*>/)?.[0] ?? '';
+    };
+    expect(summary('/services/fixture-cleanouts')).toContain('aria-current="true"');
+    expect(summary('/services')).toContain('aria-current="true"');
+    expect(summary('/')).not.toContain('aria-current');
+    expect(summary('/service-areas')).not.toContain('aria-current');
+    expect(summary('/servicesx')).not.toContain('aria-current');
+    expect(summary('/services/fixture-cleanouts')).toMatch(/aria-\[current=true\]:text-primary aria-\[current=true\]:underline/);
+  });
+
+  it('groups the footer links under Services and Find us', () => {
+    const footer = html(<SiteFooter contact={contact} services={twoServices} />);
+    expect(footer).toContain('<nav aria-labelledby="footer-services-heading">');
+    expect(footer).toContain('<h2 id="footer-services-heading" class="text-h3">Services</h2>');
+    expect(footer).toContain('<h2 id="footer-links-heading" class="text-h3">Find us</h2>');
+    const services = footer.match(/<nav aria-labelledby="footer-services-heading">[\s\S]*?<\/nav>/)?.[0] ?? '';
+    expect([...services.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual([
+      '/services/fixture-cleanouts',
+      '/services/fixture-hauling',
+      '/services',
+    ]);
+    const findUs = footer.match(/<nav aria-labelledby="footer-links-heading">[\s\S]*?<\/nav>/)?.[0] ?? '';
+    expect([...findUs.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(['/service-areas', '/contact']);
+  });
+
+  it('on a service page marks that service and the Services row link, but not All services', () => {
+    pathname.current = '/services/fixture-cleanouts';
+    const header = html(<SiteHeader contact={contact} services={twoServices} />);
+    const footer = html(<SiteFooter contact={contact} services={twoServices} />);
+    expect(anchor(mobileRow(header), 'Services')).toContain('aria-current="page"');
+    expect(anchor(desktopNav(header), 'Fixture cleanouts')).toContain('aria-current="page"');
+    expect(anchor(desktopNav(header), 'Fixture hauling')).not.toContain('aria-current');
+    expect(anchor(desktopNav(header), 'All services')).not.toContain('aria-current');
+    expect(anchor(footer, 'Fixture cleanouts')).toContain('aria-current="page"');
+    expect(anchor(footer, 'All services')).not.toContain('aria-current');
+  });
+
+  it('on /services marks All services and the Services row link', () => {
+    pathname.current = '/services';
+    const header = html(<SiteHeader contact={contact} services={twoServices} />);
+    expect(anchor(mobileRow(header), 'Services')).toContain('aria-current="page"');
+    expect(anchor(desktopNav(header), 'All services')).toContain('aria-current="page"');
+    expect(anchor(desktopNav(header), 'Fixture cleanouts')).not.toContain('aria-current');
+  });
+
+  it('keeps Where we work and Contact in the phone row without services', () => {
+    const row = mobileRow(html(<SiteHeader contact={null} services={[]} />));
+    expect([...row.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(['/service-areas', '/contact']);
   });
 });
 
