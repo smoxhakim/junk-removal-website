@@ -23,6 +23,7 @@ const contact: BusinessContact = {
 const services = [{ href: '/services/fixture-cleanouts', label: 'Fixture cleanouts' }];
 
 const html = (node: React.ReactElement) => renderToStaticMarkup(node);
+const text = (markup: string) => markup.replace(/<[^>]+>/g, '');
 
 afterEach(() => {
   pathname.current = '/';
@@ -73,7 +74,7 @@ describe('site chrome with a BusinessProfile row', () => {
   });
 
   it('links the phone number in the header and footer', () => {
-    expect(header).toMatch(/<a href="tel:\+16175550199"[^>]*>617-555-0199<\/a>/);
+    expect(header).toMatch(/<a href="tel:\+16175550199"[^>]*>(?:<span[^>]*>)+617-555-0199(?:<\/span>)+<\/a>/);
     expect(footer).toContain('href="tel:+16175550199"');
   });
 
@@ -99,10 +100,34 @@ describe('site chrome with a BusinessProfile row', () => {
 
   it('shows an undiallable phone as text with no call button', () => {
     const textOnly = { ...contact, phone: { display: 'ask for Sam', href: null } };
-    expect(html(<SiteHeader contact={textOnly} services={[]} />)).toMatch(/<span[^>]*>ask for Sam<\/span>/);
+    const textHeader = html(<SiteHeader contact={textOnly} services={[]} />);
+    expect(text(textHeader)).toContain('ask for Sam');
+    expect(textHeader).not.toContain('tel:');
     const bar = html(<CallBar contact={textOnly} />);
     expect(bar).not.toContain('Call now');
     expect(bar).toContain('grid-cols-1');
+  });
+});
+
+describe('a long phone number (BusinessProfile.phone holds up to 32 characters)', () => {
+  const long = { ...contact, phone: { display: '+1 (617) 555-0199 extension 12345', href: 'tel:+16175550199;ext=12345' } };
+
+  it('wraps only at its spaces, never inside a group of digits or at a hyphen', () => {
+    const header = html(<SiteHeader contact={long} services={[]} />);
+    expect(header).toContain(
+      '<span class="whitespace-nowrap">+1</span> <span class="whitespace-nowrap">(617)</span> ' +
+        '<span class="whitespace-nowrap">555-0199</span> <span class="whitespace-nowrap">extension</span> ' +
+        '<span class="whitespace-nowrap">12345</span>',
+    );
+    expect(text(header)).toContain('+1 (617) 555-0199 extension 12345');
+  });
+
+  it('moves to its own header line instead of squeezing the wordmark', () => {
+    // The row wraps; below 1024px the wordmark claims at least 9rem (basis-36) and grows.
+    const header = html(<SiteHeader contact={long} services={[]} />);
+    expect(header).toMatch(/<div class="[^"]*\bflex-wrap\b/);
+    expect(header).toMatch(/<a [^>]*class="[^"]*\bgrow basis-36 lg:grow-0 lg:basis-auto\b/);
+    expect(header).toMatch(/<div class="ml-auto flex min-w-0 /);
   });
 });
 

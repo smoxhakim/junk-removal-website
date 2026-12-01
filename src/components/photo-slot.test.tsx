@@ -32,5 +32,13 @@ describe('PhotoSlot', () => {
     expect(html).toContain('sizes="100vw"');
     expect(html).not.toContain('data-placeholder');
     expect(html).toContain('>After</span>');
+    expect(html).not.toContain('rel="preload"');
+  });
+
+  it('preloads only the photo marked preload (the hero)', () => {
+    const html = renderToStaticMarkup(
+      <PhotoSlot ratio="hero" src="/photos/fixture.jpg" alt="Crew beside the truck" sizes="100vw" preload />,
+    );
+    expect(html).toMatch(/<link rel="preload" as="image"[^>]*imageSizes="100vw"/);
   });
 });

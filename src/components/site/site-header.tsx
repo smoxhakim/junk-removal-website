@@ -13,12 +13,16 @@ type SiteHeaderProps = { contact: BusinessContact | null; services: NavItem[] };
  * Below 1024px: wordmark + phone link (the sticky call bar carries Call now and
  * Free quote; nav links live in the footer, as in the approved preview).
  * From 1024px: wordmark, nav, phone link and the primary quote button.
+ *
+ * The row wraps instead of squeezing: below 1024px the wordmark keeps at least
+ * 9rem, and a phone number too long to fit beside it moves to its own line
+ * (where it can still wrap at its spaces).
  */
 export function SiteHeader({ contact, services }: SiteHeaderProps) {
   return (
     <header className="border-b border-hairline bg-surface">
-      <Container className="flex items-center gap-md py-sm lg:gap-xl">
-        <Wordmark name={contact?.name ?? null} />
+      <Container className="flex flex-wrap items-center gap-x-md gap-y-xs py-sm lg:gap-x-xl">
+        <Wordmark name={contact?.name ?? null} className="grow basis-36 lg:grow-0 lg:basis-auto" />
         <nav aria-label="Main" className="hidden lg:block">
           <ul className="flex items-center gap-lg">
             {services.length > 0 && (
@@ -33,7 +37,7 @@ export function SiteHeader({ contact, services }: SiteHeaderProps) {
             ))}
           </ul>
         </nav>
-        <div className="ml-auto flex shrink-0 items-center gap-md">
+        <div className="ml-auto flex min-w-0 items-center gap-md">
           {contact?.phone ? <PhoneLink phone={contact.phone} /> : null}
           <Button asChild className="hidden lg:inline-flex">
             <Link href={QUOTE_HREF}>Get a free quote</Link>

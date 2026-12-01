@@ -18,11 +18,14 @@ built per `PRD.md` and `ARCHITECTURE.md`. Progress is tracked in `TODO.md`.
 prisma/schema.prisma      Data model — tables are added phase by phase (see ARCHITECTURE.md "Data model")
 prisma/migrations/        Prisma Migrate history (applied on Vercel by `vercel-build`)
 prisma.config.ts          Prisma CLI config (migration connection URL, dev seed command)
-prisma/seed*.ts           Dev-only seed (`npm run db:seed`): fictional data, local-only guard, entry point
+prisma/seed*.ts           Dev-only seed (`npm run db:seed`): fictional data, local-only guard, database
+                          writes (refuse-or-upsert, one transaction), entry point
 DESIGN.md                 Design system spec (tokens, fonts, layout, components, motion)
 src/app/                  Pages + route handlers (App Router)
 src/app/layout.tsx        Shared layout: skip link, header, footer, mobile call bar; reads the
                           BusinessProfile at build time and revalidates hourly (pages stay static)
+src/lib/cached-read.ts    Every public-page database read goes through Next's data cache (hourly,
+                          tags `business-profile`, `services`, `service-areas` for revalidateTag)
 src/app/globals.css       Design tokens (light, dark, data-theme), base styles, brick texture, motion
 src/app/fonts.ts          Bricolage Grotesque + Source Sans 3 via next/font
 src/app/dev/design-system/ /dev/design-system: every component and state in light and dark
@@ -30,11 +33,16 @@ src/app/dev/design-system/ /dev/design-system: every component and state in ligh
 src/app/api/leads/        POST /api/leads — quote request intake (Phase 1, task 8)
 src/components/ui/        Base components (shadcn/ui "new-york", Tailwind 3, restyled to DESIGN.md):
                           button, badge, alert, card, input, textarea, label, field-error
-src/components/site/      Site chrome: header, footer, call bar, wordmark, nav and phone links
+src/components/site/      Site chrome: header, footer, call bar, wordmark, nav, phone links, call button
+src/components/home/      Homepage sections: hero (+ quote panel, trust facts), how it works,
+                          services, where we work, the crew, closing call to action
 src/components/           Layout and design pieces: container, section, photo-slot,
                           brick-background, reveal
-src/lib/                  Shared server utilities (Prisma client, validation schemas,
-                          business-profile and navigation loaders, `cn`)
+src/lib/                  Shared server utilities (Prisma client, validation schemas, cached
+                          loaders for the business profile, trust facts, services, towns and the
+                          services menu, `cn`); site.ts holds DB-free constants and view types
+src/lib/home-content.ts   Homepage content only the owner can supply (hero photo, crew intro and
+                          portraits); null until supplied, shown as marked placeholders
 src/generated/prisma/     Generated Prisma client (gitignored, built by `prisma generate`)
 components.json           shadcn/ui config for Tailwind 3: add components with
                           `npx shadcn@4.23.1 add <name>`; never run `shadcn init` (it writes Tailwind v4 CSS).
@@ -42,12 +50,15 @@ components.json           shadcn/ui config for Tailwind 3: add components with
                           muted-foreground...) that do not exist here: restyle them to DESIGN.md
                           tokens before use. `accent` here is brick, for small marks only.
 scripts/check-static-routes.mjs  Fails if a public page stops being prerendered (run after a build)
+scripts/check-layout-cache.mjs   Fails if rendering a page queries the database (run after a build)
+scripts/public-routes.mjs        Public routes both checks cover: add each new public page here
 tests/design/             Tokens and WCAG contrast checked against DESIGN.md
 tests/schema/             Schema/migration checks (no database needed)
 tests/seed/               Dev seed guard and wiring checks (no database needed)
 tests/integration/        Tests that need a database (skipped without DATABASE_URL;
                           write tests run only against a local DB or ALLOW_DB_WRITE_TESTS=true)
-.github/workflows/ci.yml  CI: validate schema, migrate, typecheck, lint, test, build, static-route check
+.github/workflows/ci.yml  CI: validate schema, migrate, typecheck, lint, test, build, static-route and
+                          layout-cache checks
 ```
 
 ## Requirements
@@ -85,12 +96,13 @@ docker run -d --name junk-removal-postgres -p 127.0.0.1:5433:5432 \
 | `npm run build` | `prisma generate` + production build. Needs `DATABASE_URL` and a reachable database every time: the root layout reads the business profile and services at build time |
 | `npm run vercel-build` | Used by Vercel: generate + `prisma migrate deploy` + build |
 | `npm run check:static` | After a build: fails unless `/`, `/service-areas` and `/contact` are prerendered with ISR, the 404 page stays prerendered, `/services/[slug]` never renders on demand, and `/dev/design-system` is a 404 |
+| `npm run check:layout-cache` | After a build: starts a temporary copy of the build with its cached pages removed and the database unreachable, then fails unless every public page and the 404 page render on demand from the data cache (identical to the build's HTML) and POSTs are answered without errors. Never touches `.next` itself |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint (Next.js core-web-vitals + TypeScript rules) |
 | `npm test` | Vitest; DB integration tests run only when `DATABASE_URL` is set |
 | `npm run prisma:migrate` | Create/apply a dev migration |
 | `npm run prisma:studio` | Browse the database |
-| `npm run db:seed` | Development only: upserts one fictional BusinessProfile. Needs the Docker "Local Postgres" setup above: it refuses every host except localhost/127.0.0.1 (so a Neon branch is refused on purpose), production and CI, refuses a database that already has other business profiles, and is never part of build or CI |
+| `npm run db:seed` | Development only: upserts one fictional BusinessProfile, the six PRD service types (name, slug, one-line description) and eight real Greater Boston towns as **placeholder coverage** (the owner has not confirmed which towns are served), in one transaction. Needs the Docker "Local Postgres" setup above: it refuses every host except localhost/127.0.0.1 (so a Neon branch is refused on purpose), production and CI, refuses (writing nothing) a database whose BusinessProfile, Service or ServiceArea tables hold rows it did not write, and is never part of build or CI |
 
 ## Deployment (Vercel + Neon)
 1. Push this repo to GitHub and import it as a Vercel project (framework: Next.js).

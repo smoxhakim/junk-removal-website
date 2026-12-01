@@ -1,8 +1,10 @@
 import { cache } from 'react';
 import { z } from 'zod';
 import type { BusinessProfile, PrismaClient } from '@/generated/prisma/client';
+import { CACHE_TAGS, cachedRead } from '@/lib/cached-read';
 import { prisma } from '@/lib/prisma';
-import type { BusinessContact, HoursGroup } from '@/lib/site';
+import { NO_TRUST_FACTS, type BusinessContact, type HoursGroup, type TrustFacts } from '@/lib/site';
+import { toTrustFacts } from '@/lib/trust-facts';
 
 // Server-only loader. Business facts shown in the site chrome (header, footer,
 // call bar) come only from the BusinessProfile row, read on the server at
@@ -188,21 +190,60 @@ export function toBusinessContact(row: ProfileFields): BusinessContact {
   return { name, phone, email, address, hours: parseHours(row.hours) };
 }
 
-type ProfileReader = { businessProfile: Pick<PrismaClient['businessProfile'], 'findFirst'> };
+export type ProfileReader = { businessProfile: Pick<PrismaClient['businessProfile'], 'findFirst'> };
 
-/** The oldest BusinessProfile row (the business's first location), or null when there is none. */
-export async function findBusinessProfile(db: ProfileReader): Promise<BusinessContact | null> {
+/**
+ * The business's first location: the oldest row, with id breaking ties so the
+ * same row wins on every build/revalidation. Every BusinessProfile read uses it.
+ */
+export const PROFILE_ORDER = [{ createdAt: 'asc' as const }, { id: 'asc' as const }];
+
+/** What pages show from one read of the BusinessProfile row: the chrome's contact details and the trust facts. */
+export type ProfileSnapshot = { contact: BusinessContact | null; facts: TrustFacts };
+
+/**
+ * The oldest BusinessProfile row (the business's first location), contact and
+ * trust columns in one read, so the header and the trust facts never come
+ * from two different versions of the row.
+ */
+export async function findProfileSnapshot(db: ProfileReader): Promise<ProfileSnapshot> {
   const row = await db.businessProfile.findFirst({
-    // id breaks ties so the same row wins on every build/revalidation.
-    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-    select: { name: true, phone: true, email: true, address: true, city: true, state: true, zip: true, hours: true },
+    orderBy: PROFILE_ORDER,
+    select: {
+      name: true,
+      phone: true,
+      email: true,
+      address: true,
+      city: true,
+      state: true,
+      zip: true,
+      hours: true,
+      licenseNumber: true,
+      insuranceInfo: true,
+      yearsInBusiness: true,
+      guarantees: true,
+      paymentMethodsAccepted: true,
+    },
   });
   if (!row) {
     warn('all contact details', 'no BusinessProfile row (pages show the placeholder name and no phone)');
-    return null;
+    return { contact: null, facts: NO_TRUST_FACTS };
   }
-  return toBusinessContact(row);
+  return { contact: toBusinessContact(row), facts: toTrustFacts(row) };
 }
 
-/** One query per render, shared by the layout and pages. */
-export const getBusinessProfile = cache(() => findBusinessProfile(prisma));
+/** The contact details of the oldest BusinessProfile row, or null when there is none. */
+export async function findBusinessProfile(db: ProfileReader): Promise<BusinessContact | null> {
+  return (await findProfileSnapshot(db)).contact;
+}
+
+// One cached entry (data cache, hourly, tag "business-profile") for the whole snapshot.
+const readProfileSnapshot = cachedRead('business-profile', CACHE_TAGS.businessProfile, () =>
+  findProfileSnapshot(prisma),
+);
+
+/** The chrome's contact details, shared by the layout and pages. */
+export const getBusinessProfile = cache(async () => (await readProfileSnapshot()).contact);
+
+/** The homepage trust facts, from the same cached snapshot as getBusinessProfile. */
+export const getTrustFacts = cache(async () => (await readProfileSnapshot()).facts);

@@ -35,8 +35,11 @@ type ImageProps = CommonProps & {
   /** Describe the job or the person's role. */
   alt: string;
   sizes: string;
-  /** Only for the hero photo (the likely LCP element). */
-  priority?: boolean;
+  /**
+   * Only for the hero photo (the likely LCP element): preloads it. next/image's
+   * `priority` is deprecated in Next.js 16 in favour of `preload`.
+   */
+  preload?: boolean;
 };
 
 export type PhotoSlotProps = PlaceholderProps | ImageProps;
@@ -71,7 +74,7 @@ export function PhotoSlot(props: PhotoSlotProps) {
 
   return (
     <div className={frame}>
-      <Image src={props.src} alt={props.alt} sizes={props.sizes} priority={props.priority} fill className="object-cover" />
+      <Image src={props.src} alt={props.alt} sizes={props.sizes} preload={props.preload} fill className="object-cover" />
       {chip}
     </div>
   );

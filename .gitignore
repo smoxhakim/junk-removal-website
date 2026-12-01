@@ -40,3 +40,7 @@ npm-debug.log*
 
 # graphify knowledge graph (local, rebuilt by git hooks)
 graphify-out/
+
+# Written by `next dev` when it detects a coding agent (generic "read the
+# bundled Next.js docs" note). Project rules for agents live in CLAUDE.md.
+/AGENTS.md

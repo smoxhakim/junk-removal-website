@@ -1,7 +1,8 @@
 // Site-wide constants and view types shared by the chrome (header, footer, call
-// bar) and the server loaders. Keep this module free of database imports: client
-// components may import it, and the Prisma client must never reach the browser
-// (src/components/site/imports.test.ts loads the chrome without a database).
+// bar), the page sections and the server loaders. Keep this module free of
+// database imports: client components may import it, and the Prisma client must
+// never reach the browser (src/components/site/imports.test.ts loads the chrome
+// and the homepage sections without a database).
 
 /** Shown in the wordmark until the owner supplies a business name. */
 export const BUSINESS_NAME_PLACEHOLDER = 'Business name (placeholder)';
@@ -18,6 +19,29 @@ export type BusinessContact = {
 };
 
 export type NavItem = { href: string; label: string };
+
+/** Homepage trust facts from the BusinessProfile row; each missing fact is null/empty. */
+export type TrustFacts = {
+  license: string | null;
+  insurance: string | null;
+  yearsInBusiness: number | null;
+  guarantees: readonly string[];
+  paymentMethods: readonly string[];
+};
+
+export const NO_TRUST_FACTS: Readonly<TrustFacts> = Object.freeze({
+  license: null,
+  insurance: null,
+  yearsInBusiness: null,
+  guarantees: Object.freeze([]),
+  paymentMethods: Object.freeze([]),
+});
+
+/** An active service as the homepage lists it. */
+export type ServiceSummary = { slug: string; name: string; description: string | null };
+
+/** An active town (ServiceArea row) as the homepage lists it. */
+export type Town = { slug: string; name: string };
 
 /** Contact page; Task 7 adds the quote form to it. */
 export const QUOTE_HREF = '/contact';
