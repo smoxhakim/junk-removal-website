@@ -12,10 +12,12 @@ See ARCHITECTURE.md for full detail per item. Check off as implemented.
   - Migration `20261123201047_core_schema_v1` — applied to Postgres 17, catalog + 19 tests verified (2026-11-23)
 - [x] Design system: layout, header/footer, sticky mobile call bar, base components
   - DESIGN.md tokens/fonts, shadcn/ui on Tailwind 3, BusinessProfile-driven chrome with placeholder fallback, `/dev/design-system` (404 in production), static-route CI check — typecheck/lint/226 tests (0 skipped)/build/check:static, /qa-only and /review verified (2026-11-30)
-  - Service links stay hidden until Task 5 sets `SERVICE_PAGES_LIVE` in `src/lib/site.ts`
+  - Service links went live in Task 5 (`SERVICE_PAGES_LIVE` in `src/lib/site.ts`)
 - [x] Homepage (hero, services overview, service-area summary, trust signals, CTA)
   - Sections from cached BusinessProfile/Service/ServiceArea reads (data cache, hourly, tagged), marked placeholders for owner facts and photos, quote panel ready for Task 8, `check:layout-cache` in CI, dev seed with services + placeholder towns — typecheck/lint/297 tests (0 skipped)/build/check:static/check:layout-cache, /qa-only (320/390/1280, light/dark, seeded/empty) and /review verified (2026-12-01)
-- [ ] Service pages (4–6, process steps, pricing guidance, CTA)
+- [x] Service pages (4–6, process steps, pricing guidance, CTA)
+  - `/services/[slug]` per active Service (static, hourly ISR, `dynamicParams = false`: unknown slugs are the prebuilt 404 with nothing stored per path, measured; a newly activated service needs a redeploy until Phase 4) and a `/services` index; one cached service read for pages, menus and homepage cards; in-repo Markdown renderer (escaped elements only); marked placeholders for pricing, what goes / what stays (`src/lib/service-content.ts`) and photos; phone nav row and footer groups (DESIGN.md "Navigation"); draft seed copy for owner review; check:static and check:layout-cache cover every service page — typecheck/lint/427 tests (0 skipped)/build/check:static/check:layout-cache, /qa-only (320/390/1280, light/dark, unknown slug, empty tables; 2 findings fixed) verified (2026-12-01); /review skipped by the owner
+  - First Vercel deploy: README "Deploy checks" (confirm the build-time slug list is seen at runtime)
 - [ ] Static service-areas page
 - [ ] Contact page (map embed, hours, quote form)
 - [ ] Quote request form + /api/leads (validation, honeypot, rate limit, email)
