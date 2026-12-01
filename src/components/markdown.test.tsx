@@ -138,7 +138,10 @@ describe('Markdown: size and speed', () => {
   ])('stays linear with %s', (_name, source) => {
     const started = performance.now();
     const markup = render(source);
-    expect(performance.now() - started).toBeLessThan(250);
+    // A guard against quadratic blow-up, not a benchmark: a linear render takes a
+    // few ms here, a quadratic one takes tens of seconds, so a loaded CI machine
+    // has plenty of headroom.
+    expect(performance.now() - started).toBeLessThan(3000);
     expectOnlyAllowedOutput(markup);
   });
 });

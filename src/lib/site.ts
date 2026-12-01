@@ -64,7 +64,13 @@ export type ServicePage = {
 /** An active town (ServiceArea row) as the homepage lists it. */
 export type Town = { slug: string; name: string };
 
-/** Contact page; Task 7 adds the quote form to it. */
+/** An active town as /service-areas lists it: with its state (null when the row's is blank) and county. */
+export type AreaTown = { slug: string; name: string; state: string | null; county: string | null };
+
+/** The /service-areas towns of one county; `county` is null for towns without one. */
+export type CountyGroup = { county: string | null; towns: AreaTown[] };
+
+/** Contact page; the quote form (Task 8) takes the quote panel's place on it. */
 export const QUOTE_HREF = '/contact';
 
 /** Every active service, the parent of /services/[slug]. */
@@ -77,8 +83,15 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 /**
- * Service pages (/services, /services/[slug]) exist since Task 5, so service
- * names link to them: homepage cards, the Services menu and the footer. Set to
- * false to hide every service link (the pages themselves stay).
+ * Whether the site's navigation points at the service pages (/services,
+ * /services/[slug]), which exist since Task 5.
+ * - true: the header's Services menu and mobile link row and the footer's
+ *   Services group appear (getActiveServices), and the service cards on the
+ *   homepage and under "Other services" link to their pages, with a link to
+ *   /services below the homepage cards.
+ * - false: those menus and the footer group are hidden and those cards are
+ *   plain text without the /services link.
+ * It does not unpublish anything: the pages stay reachable by URL, and /services
+ * still links its own cards. It is a navigation switch, not a way to hide pages.
  */
 export const SERVICE_PAGES_LIVE = true;

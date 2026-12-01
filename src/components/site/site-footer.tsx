@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { Container } from '@/components/container';
 import { NAV_ITEMS, SERVICES_INDEX_HREF, type BusinessContact, type NavItem } from '@/lib/site';
 import { NavLink } from './nav-link';
@@ -12,6 +13,10 @@ type SiteFooterProps = { contact: BusinessContact | null; services: NavItem[] };
  * Services group only while a service has a page.
  */
 export function SiteFooter({ contact, services }: SiteFooterProps) {
+  // Unique per instance, so a page showing two footers (/dev/design-system) has no duplicate ids.
+  const id = useId();
+  const servicesHeadingId = `${id}-footer-services-heading`;
+  const linksHeadingId = `${id}-footer-links-heading`;
   return (
     <footer className="border-t border-hairline bg-surface">
       <Container className="grid gap-xl py-2xl md:grid-cols-2 lg:grid-cols-4">
@@ -57,8 +62,8 @@ export function SiteFooter({ contact, services }: SiteFooterProps) {
         ) : null}
 
         {services.length > 0 ? (
-          <nav aria-labelledby="footer-services-heading">
-            <h2 id="footer-services-heading" className="text-h3">
+          <nav aria-labelledby={servicesHeadingId}>
+            <h2 id={servicesHeadingId} className="text-h3">
               Services
             </h2>
             <ul className="mt-xs">
@@ -76,8 +81,8 @@ export function SiteFooter({ contact, services }: SiteFooterProps) {
           </nav>
         ) : null}
 
-        <nav aria-labelledby="footer-links-heading">
-          <h2 id="footer-links-heading" className="text-h3">
+        <nav aria-labelledby={linksHeadingId}>
+          <h2 id={linksHeadingId} className="text-h3">
             Find us
           </h2>
           <ul className="mt-xs">
