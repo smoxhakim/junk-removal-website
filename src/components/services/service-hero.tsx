@@ -30,7 +30,7 @@ type ServiceHeroProps = {
  */
 export function ServiceHero({ service, phone, services }: ServiceHeroProps) {
   return (
-    <Section aria-labelledby="service-heading" className="pt-xl lg:pt-3xl">
+    <Section data-track-location="hero" aria-labelledby="service-heading" className="pt-xl lg:pt-3xl">
       <Container className="grid gap-xl lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
         <div className="min-w-0">
           <h1 id="service-heading" className="[overflow-wrap:anywhere]">

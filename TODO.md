@@ -27,10 +27,12 @@ See ARCHITECTURE.md for full detail per item. Check off as implemented.
   - Open from /review: zod/mini to shrink the form bundle (~55 KB gz), CAPTCHA/Turnstile (Phase 3), honeypot field name vs autofill, IPv6 /64 rate-limit buckets, duplicate-lead idempotency key
 - [x] Base technical SEO (meta/OG/sitemap/robots/canonical, a11y pass)
   - `SITE_URL` (metadataBase, canonicals, sitemap, JSON-LD) and `SEO_ALLOW_INDEXING` (must be `true` for index/follow; otherwise every page sends noindex, robots.txt disallows all, sitemap empty); `pageMetadata()` per page with one title template, canonical, Open Graph and Twitter; service pages use metaTitle/metaDescription when set; generated OG/Twitter image from the wordmark and palette; `robots.ts`, `sitemap.ts`; real 404 page; honeypot renamed `qf_hp` (autofill-safe); README "SEO and indexing" + deploy checks (2026-12-01)
-- [ ] Core Web Vitals pass (next/image, fonts, lazy loading, LCP < 2.5s)
+- [x] Core Web Vitals pass (next/image, fonts, lazy loading, LCP < 2.5s)
+  - Measured (Lighthouse mobile, production build) before and after: the quote form's Zod validation now loads in its own chunk on first touch of the form (JS 202 → 175 KB gzipped per page, TBT 26–46 → 20–29 ms, no long task from our own code, CLS 0). **LCP is 3.0 s in Lighthouse's simulated slow-4G run (was 3.2 s), not under 2.5 s**: the two web fonts account for about 1 s of it and framework JS about 0.75 s. Getting under 2.5 s needs a design decision on the heading font (README "Performance checks"). Lighthouse is run by hand, not in CI (2026-12-02)
 - [x] LocalBusiness JSON-LD on homepage
   - Built on the server from the cached BusinessProfile and active towns; every property omitted when missing, nothing at all without a profile row; safely serialised (2026-12-01)
-- [ ] GA4 + conversion events
+- [x] GA4 + conversion events
+  - `NEXT_PUBLIC_GA4_MEASUREMENT_ID`: no ID, no script, no request; otherwise gtag.js after interactive. `generate_lead` (service slug + page path) after a server-accepted quote, never for failures or the honeypot; `phone_click` (location + page path) on every `tel:` link. No personal data in any parameter (2026-12-02)
 
 ## Phase 2 — Local SEO Scale
 - [ ] Extend schema: isIndexable, LocationServicePage

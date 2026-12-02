@@ -190,6 +190,35 @@ Resend; no test sends email or touches Redis.
   rating, review, price range, image or country (none is in the database); nothing at all
   without a profile row.
 
+## Analytics (GA4)
+- `NEXT_PUBLIC_GA4_MEASUREMENT_ID` (`G-XXXXXXXXXX`, read at build time). Unset or malformed: no
+  script is added and the browser makes no request (`src/components/analytics.tsx`). Set: gtag.js
+  loads after the page is interactive (`next/script` `afterInteractive`), with Google signals and ad
+  personalisation off.
+- Events (`src/lib/analytics.ts`), never with personal data:
+  - `generate_lead`: after the server accepts a quote request. Parameters: `service` (slug, when
+    chosen) and `page_path`. Not sent for failed submits or a filled honeypot.
+  - `phone_click`: every click on a `tel:` link, one listener for the whole site
+    (`src/components/phone-click-tracker.tsx`). Parameters: `location` (`header`, `hero`,
+    `call_bar`, `footer`, `contact`, `closing_cta`, `not_found` or `page`) and `page_path`. A new
+    area gets its own name with `data-track-location` on its container.
+- In GA4, mark `generate_lead` as a key event; add `phone_click` too if calls count as conversions.
+
+## Performance checks
+There is no Lighthouse step in CI: scores move by a few hundred ms between runs on shared
+runners, so a budget would fail at random. Run it by hand against a production build:
+
+```bash
+npm run build && npx next start -p 3100 &
+npx lighthouse@12 http://localhost:3100/ --only-categories=performance --form-factor=mobile --quiet --output=json | jq '.audits | {lcp: .["largest-contentful-paint"].displayValue, cls: .["cumulative-layout-shift"].displayValue, tbt: .["total-blocking-time"].displayValue}'
+```
+
+Run each page (`/`, one `/services/<slug>`, `/contact`) three times and compare medians. The quote
+form's validation (Zod, about 50 KB gzipped) is a separate chunk that loads when a visitor first
+touches the form, so keep `zod` and `@hookform/resolvers/zod` out of static imports in
+`src/components/quote/quote-form.tsx` (`src/lib/validations/lead-shared.ts` holds what the form needs
+without Zod).
+
 ## Deployment (Vercel + Neon)
 1. Push this repo to GitHub and import it as a Vercel project (framework: Next.js).
    Vercel runs `npm run vercel-build`, which applies pending migrations before building.
@@ -245,5 +274,5 @@ that lands, redeploy after activating or adding a service.
 ## Current phase
 **Phase 1 — Core Site & Lead Capture** (see `TODO.md` for task-level status).
 Lead capture is live (task 8, see "Lead capture"); base technical SEO and the
-homepage JSON-LD are in (tasks 9 and 11, see "SEO and indexing"); CWV and GA4 follow
-(tasks 10 and 12).
+homepage JSON-LD are in (tasks 9 and 11, see "SEO and indexing"); Core Web Vitals and
+GA4 are in (tasks 10 and 12, see "Performance checks" and "Analytics (GA4)").

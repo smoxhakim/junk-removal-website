@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { Analytics } from '@/components/analytics';
+import { PhoneClickTracker } from '@/components/phone-click-tracker';
 import { CallBar } from '@/components/site/call-bar';
 import { SiteFooter } from '@/components/site/site-footer';
 import { SiteHeader } from '@/components/site/site-header';
@@ -9,7 +11,7 @@ import { cn } from '@/lib/utils';
 import { bodyFont, displayFont } from './fonts';
 import './globals.css';
 
-// TODO: wrap with GA4 provider + experiment-assignment provider (Phase 6)
+// GA4 is loaded by <Analytics /> below; the experiment-assignment provider arrives in Phase 6.
 
 // Site-wide defaults. Pages add their own title, description and canonical with
 // pageMetadata() (src/lib/seo.ts). Every page sends noindex until
@@ -49,6 +51,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </main>
         <SiteFooter contact={contact} services={services} />
         <CallBar contact={contact} />
+        <PhoneClickTracker />
+        {/* NEXT_PUBLIC_ values are fixed into the build; no ID, no script. */}
+        <Analytics measurementId={process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID} />
       </body>
     </html>
   );

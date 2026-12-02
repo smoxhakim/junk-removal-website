@@ -20,7 +20,7 @@ export function ContactDetails({ contact }: { contact: BusinessContact | null })
     return <PlaceholderNote>{NO_CONTACT_DETAILS_TEXT}</PlaceholderNote>;
   }
   return (
-    <div className="grid gap-lg sm:grid-cols-2">
+    <div data-track-location="contact" className="grid gap-lg sm:grid-cols-2">
       {contact.phone ? (
         <div className="min-w-0">
           <h2 className="text-h3">Phone</h2>

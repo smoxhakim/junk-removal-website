@@ -18,6 +18,7 @@ export function CallBar({ contact, className }: { contact: BusinessContact | nul
   return (
     <nav
       aria-label="Call or get a quote"
+      data-track-location="call_bar"
       className={cn(
         'sticky bottom-0 z-30 border-t border-hairline bg-surface px-4 py-3 shadow-float-up xs:px-5 lg:hidden',
         className,
