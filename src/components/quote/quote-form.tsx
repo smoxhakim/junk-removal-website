@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm, type FieldPath } from 'react-hook-form';
+import { useForm, type FieldPath, type Resolver } from 'react-hook-form';
+import { trackLead } from '@/lib/analytics';
 import { PhoneLink } from '@/components/site/phone-link';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -12,16 +12,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import type { BusinessContact } from '@/lib/site';
 import { cn } from '@/lib/utils';
-import {
-  cleanUtm,
-  LEAD_FORM_FIELDS,
-  LEAD_LIMITS,
-  leadSchema,
-  UTM_KEYS,
-  type LeadFormField,
-  type LeadFormValues,
-  type LeadInput,
-} from '@/lib/validations/lead';
+import { cleanUtm, LEAD_FORM_FIELDS, LEAD_LIMITS, UTM_KEYS, type LeadFormField } from '@/lib/validations/lead-shared';
+import type { LeadFormValues, LeadInput } from '@/lib/validations/lead';
 
 // The quote request form (DESIGN.md "Inputs", "Alerts", "Primary button"):
 // validated in the browser with the same Zod schema POST /api/leads uses.
@@ -68,6 +60,22 @@ function readUtm(): Partial<Record<(typeof UTM_KEYS)[number], string>> {
   }
 }
 
+/**
+ * The shared Zod schema and its resolver (about 50 KB gzipped) load in their
+ * own chunk the first time the visitor touches the form, so they are not part
+ * of the page's initial JavaScript. Validation itself is unchanged: the same
+ * schema, and the server validates again.
+ */
+const loadValidation = () => Promise.all([import('@hookform/resolvers/zod'), import('@/lib/validations/lead')]);
+
+/** Starts the download when the visitor focuses or points at the form, so submitting never waits for it. */
+const preloadValidation = () => void loadValidation();
+
+const lazyResolver: Resolver<LeadFormValues, unknown, LeadInput> = async (values, context, options) => {
+  const [{ zodResolver }, { leadSchema }] = await loadValidation();
+  return zodResolver(leadSchema)(values, context, options) as ReturnType<Resolver<LeadFormValues, unknown, LeadInput>>;
+};
+
 const EMPTY: LeadFormValues = {
   name: '',
   phone: '',
@@ -96,7 +104,7 @@ export function QuoteForm({ services, defaultService, phone, labelledBy }: Quote
     setFocus,
     formState: { errors, isSubmitting },
   } = useForm<LeadFormValues, unknown, LeadInput>({
-    resolver: zodResolver(leadSchema),
+    resolver: lazyResolver,
     defaultValues: defaults,
     mode: 'onSubmit',
     reValidateMode: 'onChange',
@@ -135,6 +143,8 @@ export function QuoteForm({ services, defaultService, phone, labelledBy }: Quote
         | null;
 
       if (response.ok && body?.ok) {
+        // A filled honeypot is answered like a success by the server: no lead event for a bot.
+        if (!values.qf_hp) trackLead(values.service || undefined);
         reset(defaults);
         setResult({ kind: 'success' });
         return;
@@ -203,7 +213,7 @@ export function QuoteForm({ services, defaultService, phone, labelledBy }: Quote
   });
 
   return (
-    <form noValidate onSubmit={onSubmit} aria-labelledby={labelledBy} className="mt-md grid gap-md">
+    <form noValidate onSubmit={onSubmit} onFocusCapture={preloadValidation} onPointerEnter={preloadValidation} aria-labelledby={labelledBy} className="mt-md grid gap-md">
       <div ref={resultRef} tabIndex={-1} role="status" aria-live="polite" className="empty:hidden">
         {result?.kind === 'success' ? (
           <Alert variant="success" role="none" title="Quote request received">

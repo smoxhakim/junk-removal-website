@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { QuoteForm } from './quote-form';
@@ -44,6 +44,61 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+});
+
+describe('QuoteForm lead event (GA4)', () => {
+  const gtag = vi.fn();
+  beforeEach(() => {
+    gtag.mockReset();
+    window.gtag = gtag;
+  });
+  afterEach(() => {
+    delete window.gtag;
+  });
+
+  it('sends one generate_lead after a successful submit, with the service slug and page path only', async () => {
+    fetchMock.mockReturnValueOnce(reply(201, { ok: true }));
+    const user = setup({ defaultService: 'fixture-hauling' });
+    await fillValid(user);
+    await user.type(screen.getByLabelText('Email (optional)'), 'person@example.com');
+    await user.click(screen.getByRole('button', { name: 'Get my free quote' }));
+    await screen.findByText('Quote request received');
+    expect(gtag).toHaveBeenCalledTimes(1);
+    expect(gtag).toHaveBeenCalledWith('event', 'generate_lead', { page_path: '/contact', service: 'fixture-hauling' });
+    const sent = JSON.stringify(gtag.mock.calls);
+    for (const personal of ['Fixture Person', '617', '555', '02139', 'Old couch', 'person@example.com']) expect(sent).not.toContain(personal);
+  });
+
+  it('sends nothing when the server rejects the request or fails', async () => {
+    const user = setup();
+    await fillValid(user); // a failed submit keeps the input, so the same values are sent each time
+    for (const status of [400, 429, 503]) {
+      fetchMock.mockReturnValueOnce(reply(status, { ok: false, error: 'Fixture error.' }));
+      await user.click(screen.getByRole('button', { name: 'Get my free quote' }));
+      await screen.findByText('Fixture error.');
+    }
+    fetchMock.mockRejectedValueOnce(new TypeError('offline'));
+    await user.click(screen.getByRole('button', { name: 'Get my free quote' }));
+    await screen.findByText(/Check your connection/);
+    expect(gtag).not.toHaveBeenCalled();
+  });
+
+  it('sends nothing when validation stops the submit', async () => {
+    const user = setup();
+    await user.click(screen.getByRole('button', { name: 'Get my free quote' }));
+    await screen.findByText('Enter your name.');
+    expect(gtag).not.toHaveBeenCalled();
+  });
+
+  it('sends nothing for a filled honeypot, although the server answers it like a success', async () => {
+    fetchMock.mockReturnValueOnce(reply(201, { ok: true }));
+    const user = setup();
+    await fillValid(user);
+    fireEvent.change(document.querySelector('input[name="qf_hp"]')!, { target: { value: 'https://spam.example' } });
+    await user.click(screen.getByRole('button', { name: 'Get my free quote' }));
+    await screen.findByText('Quote request received');
+    expect(gtag).not.toHaveBeenCalled();
+  });
 });
 
 describe('QuoteForm', () => {

@@ -22,7 +22,7 @@ const LINKS = [
 export default async function NotFound() {
   const phone = (await getBusinessProfile())?.phone ?? null;
   return (
-    <Section aria-labelledby="not-found-heading" className="pt-xl lg:pt-3xl">
+    <Section data-track-location="not_found" aria-labelledby="not-found-heading" className="pt-xl lg:pt-3xl">
       <Container>
         <p className="text-label text-text-muted">Error 404</p>
         <h1 id="not-found-heading" className="mt-xs">

@@ -40,7 +40,7 @@ type HeroProps = {
 export function Hero({ contact, facts, photo, services }: HeroProps) {
   const phone = contact?.phone ?? null;
   return (
-    <BrickBackground as="section" aria-labelledby="hero-heading" className="pb-2xl pt-xl lg:py-3xl">
+    <BrickBackground as="section" data-track-location="hero" aria-labelledby="hero-heading" className="pb-2xl pt-xl lg:py-3xl">
       <Container className="grid gap-xl lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
         <div className="min-w-0">
           <h1 id="hero-heading">{HERO_HEADING}</h1>

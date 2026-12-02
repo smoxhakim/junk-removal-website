@@ -43,9 +43,9 @@ export function robotsMetadata(allowed = isIndexingAllowed()): NonNullable<Metad
   return allowed ? { index: true, follow: true } : { index: false, follow: false };
 }
 
-/** An absolute URL on the site for a path such as "/services". */
+/** An absolute URL on the site for a path such as "/services" (the home page is "/": `https://host/`). */
 export function absoluteUrl(path: string, siteUrl = getSiteUrl()): string {
-  return path === '/' ? siteUrl : `${siteUrl}${path}`;
+  return `${siteUrl}${path}`;
 }
 
 /** Longest description search engines show in full, roughly. */
@@ -74,11 +74,13 @@ type PageMetadataInput = {
 
 /** Title, description, canonical URL, Open Graph and Twitter card of one public page. */
 export function pageMetadata({ title, absoluteTitle, description, path }: PageMetadataInput): Metadata {
+  // One absolute URL for the canonical link and og:url, so the two never differ.
+  const url = absoluteUrl(path);
   const fullTitle = absoluteTitle ?? `${title} | ${SITE_NAME}`;
   return {
     title: absoluteTitle ? { absolute: absoluteTitle } : title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: url },
     // A page's own openGraph / twitter replace the root layout's, and with them
     // the image files next to it, so the images are named here (src/app/opengraph-image.tsx, twitter-image.tsx).
     openGraph: {
@@ -87,7 +89,7 @@ export function pageMetadata({ title, absoluteTitle, description, path }: PageMe
       locale: 'en_US',
       title: fullTitle,
       description,
-      url: path,
+      url,
       images: [{ url: '/opengraph-image', ...SHARE_IMAGE }],
     },
     twitter: {

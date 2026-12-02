@@ -20,7 +20,7 @@ describe('getSiteUrl', () => {
     warn.mockRestore();
   });
   it('builds absolute URLs', () => {
-    expect(absoluteUrl('/', 'https://www.example.com')).toBe('https://www.example.com');
+    expect(absoluteUrl('/', 'https://www.example.com')).toBe('https://www.example.com/');
     expect(absoluteUrl('/contact', 'https://www.example.com')).toBe('https://www.example.com/contact');
   });
 });
@@ -42,9 +42,15 @@ describe('pageMetadata', () => {
     const meta = pageMetadata({ title: 'Contact', description: 'Fixture description.', path: '/contact' });
     expect(meta.title).toBe('Contact');
     expect(meta.description).toBe('Fixture description.');
-    expect(meta.alternates?.canonical).toBe('/contact');
-    expect(meta.openGraph).toMatchObject({ title: 'Contact | Junk Removal', description: 'Fixture description.', url: '/contact', type: 'website' });
+    expect(meta.alternates?.canonical).toBe('http://localhost:3000/contact');
+    expect(meta.openGraph).toMatchObject({ title: 'Contact | Junk Removal', description: 'Fixture description.', url: 'http://localhost:3000/contact', type: 'website' });
     expect(meta.twitter).toMatchObject({ card: 'summary_large_image', title: 'Contact | Junk Removal' });
+  });
+  it('uses the same absolute URL for the canonical link and og:url', () => {
+    for (const path of ['/', '/contact', '/services/fixture-a']) {
+      const meta = pageMetadata({ title: 'x', description: 'd', path });
+      expect(meta.alternates?.canonical).toBe(meta.openGraph?.url);
+    }
   });
   it('uses an absolute title as it is', () => {
     const meta = pageMetadata({ title: 'x', absoluteTitle: 'Fixture title', description: 'd', path: '/' });
@@ -68,7 +74,7 @@ describe('serviceMetadata', () => {
     const meta = serviceMetadata(base);
     expect(meta.title).toBe('Fixture service');
     expect(meta.description).toBe('Fixture service: Fixture short description.');
-    expect(meta.alternates?.canonical).toBe('/services/fixture-service');
+    expect(meta.alternates?.canonical).toBe('http://localhost:3000/services/fixture-service');
   });
   it('uses metaTitle and metaDescription when set', () => {
     const meta = serviceMetadata({ ...base, metaTitle: 'Fixture meta title', metaDescription: 'Fixture meta description.' });
@@ -84,7 +90,7 @@ describe('buildSitemap', () => {
   it('lists the public pages and the given service pages, and nothing under /dev or /api', () => {
     const urls = buildSitemap(['fixture-a', 'fixture-b'], 'https://www.example.com').map((entry) => entry.url);
     expect(urls).toEqual([
-      'https://www.example.com',
+      'https://www.example.com/',
       'https://www.example.com/services',
       'https://www.example.com/service-areas',
       'https://www.example.com/contact',

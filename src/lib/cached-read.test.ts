@@ -35,7 +35,7 @@ describe('cachedRead', () => {
     const get = cachedRead('fixture-read', 'services', read);
 
     expect(CONTENT_REVALIDATE_SECONDS).toBe(3600);
-    expect(prefix.slice(0, 2)).toEqual(['public-content', 'v1']);
+    expect(prefix.slice(0, 2)).toEqual(['public-content', 'v2']);
     expect(unstableCache).toHaveBeenCalledWith(read, [...prefix, 'fixture-read'], {
       tags: ['services'],
       revalidate: 3600,

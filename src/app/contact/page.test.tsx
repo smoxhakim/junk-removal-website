@@ -36,8 +36,8 @@ describe('/contact with a full business profile', () => {
   it('has a title, description and canonical URL', () => {
     expect(metadata.title).toBe('Contact');
     expect(metadata.description).toEqual(expect.any(String));
-    expect(metadata.alternates?.canonical).toBe('/contact');
-    expect(metadata.openGraph).toMatchObject({ title: 'Contact | Junk Removal', url: '/contact' });
+    expect(metadata.alternates?.canonical).toBe('http://localhost:3000/contact');
+    expect(metadata.openGraph).toMatchObject({ title: 'Contact | Junk Removal', url: 'http://localhost:3000/contact' });
   });
 
   it('has one h1, then h2s in order, inside a section named by the h1', async () => {
