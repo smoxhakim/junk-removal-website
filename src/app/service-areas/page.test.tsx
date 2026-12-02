@@ -23,8 +23,11 @@ beforeEach(() => {
 });
 
 describe('/service-areas', () => {
-  it('has a basic title only', () => {
-    expect(metadata).toEqual({ title: 'Where we work | Junk Removal' });
+  it('has a title, description and canonical URL', () => {
+    expect(metadata.title).toBe('Where we work');
+    expect(metadata.description).toEqual(expect.any(String));
+    expect(metadata.alternates?.canonical).toBe('/service-areas');
+    expect(metadata.openGraph).toMatchObject({ title: 'Where we work | Junk Removal', url: '/service-areas' });
   });
 
   it('lists towns with their state, grouped under one h2 per county, after the only h1', async () => {

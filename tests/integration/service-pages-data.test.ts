@@ -70,6 +70,8 @@ describe.skipIf(!canWriteToDatabase())('service pages data (database)', () => {
               processSteps: [],
               pricingGuidance: null,
               heroImage: null,
+              metaTitle: null,
+              metaDescription: null,
             },
             {
               slug: 'fixture-zeta',
@@ -82,6 +84,8 @@ describe.skipIf(!canWriteToDatabase())('service pages data (database)', () => {
               ],
               pricingGuidance: 'Fixture pricing guidance.',
               heroImage: 'https://pub-fixture.r2.dev/zeta.jpg',
+              metaTitle: null,
+              metaDescription: null,
             },
           ]);
           expect(warn).toHaveBeenCalledWith(expect.stringContaining('processSteps of "fixture-alpha" omitted'));

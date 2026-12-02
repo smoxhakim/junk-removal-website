@@ -12,7 +12,7 @@
 // dev-only /dev/design-system is a 404 in production. Add each new public
 // route to PUBLIC_ROUTES (scripts/public-routes.mjs).
 import { readFileSync } from 'node:fs';
-import { PUBLIC_ROUTES, SERVICE_PAGE_ROUTE, servicePageRoutes } from './public-routes.mjs';
+import { FILE_ROUTES, PUBLIC_ROUTES, SERVICE_PAGE_ROUTE, servicePageRoutes } from './public-routes.mjs';
 
 const MANIFEST = '.next/prerender-manifest.json';
 
@@ -26,7 +26,7 @@ try {
 
 const failures = [];
 const serviceRoutes = servicePageRoutes(manifest);
-for (const route of [...PUBLIC_ROUTES, ...serviceRoutes]) {
+for (const route of [...PUBLIC_ROUTES, ...FILE_ROUTES, ...serviceRoutes]) {
   const entry = manifest.routes?.[route];
   if (!entry) {
     failures.push(`${route} is not prerendered (it renders on every request)`);

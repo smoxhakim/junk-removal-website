@@ -25,7 +25,7 @@ import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, sym
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { PUBLIC_ROUTES, servicePageRoutes } from './public-routes.mjs';
+import { FILE_ROUTES, PUBLIC_ROUTES, servicePageRoutes } from './public-routes.mjs';
 
 const ROOT = process.cwd();
 const BUILD = path.join(ROOT, '.next');
@@ -90,6 +90,13 @@ try {
     expected[route] = readFileSync(`${base}.html`, 'utf8');
     for (const suffix of ['.html', '.rsc', '.meta', '.segments']) rmSync(`${base}${suffix}`, { recursive: true, force: true });
   }
+  // Generated files (robots.txt, sitemap.xml, the OG image): body and headers.
+  const expectedFiles = {};
+  for (const route of FILE_ROUTES) {
+    const base = path.join(work, '.next', 'server', 'app', seedBase(route));
+    expectedFiles[route] = readFileSync(`${base}.body`);
+    for (const suffix of ['.body', '.meta']) rmSync(`${base}${suffix}`, { force: true });
+  }
   for (const file of ['package.json', 'next.config.js']) cpSync(path.join(ROOT, file), path.join(work, file));
   symlinkSync(path.join(ROOT, 'node_modules'), path.join(work, 'node_modules'), 'dir');
 
@@ -149,6 +156,15 @@ try {
     });
   }
 
+  for (const route of FILE_ROUTES) {
+    const response = await fetch(base + route);
+    const body = Buffer.from(await response.arrayBuffer());
+    if (response.status !== 200) failures.push(`GET ${route} answered ${response.status}, expected 200`);
+    else if (response.headers.get('x-nextjs-cache') !== 'MISS') {
+      failures.push(`GET ${route} was not rendered on demand (x-nextjs-cache: ${response.headers.get('x-nextjs-cache')})`);
+    } else if (!body.equals(expectedFiles[route])) failures.push(`GET ${route}: the rendered file differs from the prerendered one`);
+  }
+
   // 4. POSTs must not fail (a page answers 405; an unknown URL the 404 page).
   for (const url of ['/', UNKNOWN_URL]) {
     const response = await fetch(base + url, { method: 'POST', body: 'x=1' });
@@ -190,7 +206,7 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `check-layout-cache: with the database unreachable, ${ROUTES.join(', ')} and the 404 page (an unknown URL and an ` +
+  `check-layout-cache: with the database unreachable, ${ROUTES.join(', ')}, ${FILE_ROUTES.join(', ')} and the 404 page (an unknown URL and an ` +
     'unknown service slug) rendered on demand from the data cache (same header, main and footer as the build), ' +
     'POSTs were answered without errors, and the unknown service slug left nothing in the route cache.',
 );

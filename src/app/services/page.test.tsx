@@ -21,8 +21,11 @@ beforeEach(() => {
 });
 
 describe('/services', () => {
-  it('has a basic title', () => {
-    expect(metadata).toEqual({ title: 'Services | Junk Removal' });
+  it('has a title, description and canonical URL', () => {
+    expect(metadata.title).toBe('Services');
+    expect(metadata.description).toEqual(expect.any(String));
+    expect(metadata.alternates?.canonical).toBe('/services');
+    expect(metadata.openGraph).toMatchObject({ title: 'Services | Junk Removal', url: '/services' });
   });
 
   it('lists every service with a page as a linked card, one h1 and h2 card names', async () => {

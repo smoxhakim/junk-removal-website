@@ -13,7 +13,7 @@ const valid = {
   email: 'fixture@example.com',
   address: '1 Fixture Way',
   description: 'Old couch',
-  website: '',
+  qf_hp: '',
 };
 const stored: StoredLead = { id: 'lead-1', createdAt: new Date(0), serviceName: null, townName: null };
 
@@ -78,7 +78,7 @@ describe('POST /api/leads handler', () => {
   });
 
   it('honeypot: answers like a success but stores and sends nothing, logging no personal data', async () => {
-    const response = await post(request({ ...valid, website: 'https://spam.example' }));
+    const response = await post(request({ ...valid, qf_hp: 'https://spam.example' }));
     expect(response.status).toBe(201); // same as a stored lead, so a bot cannot tell
     expect(await response.json()).toEqual({ ok: true });
     expect(deps.store).not.toHaveBeenCalled();
@@ -88,7 +88,7 @@ describe('POST /api/leads handler', () => {
   });
 
   it('honeypot wins even over otherwise invalid data', async () => {
-    const response = await post(request({ website: 'x', unknown: true }));
+    const response = await post(request({ qf_hp: 'x', unknown: true }));
     expect(response.status).toBe(201);
     expect(deps.store).not.toHaveBeenCalled();
   });

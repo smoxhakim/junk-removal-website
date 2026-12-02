@@ -1,12 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { NO_TRUST_FACTS, type BusinessContact, type ServiceSummary, type Town, type TrustFacts } from '@/lib/site';
+import { NO_TRUST_FACTS, type BusinessContact, type BusinessSchemaFacts, type ServiceSummary, type Town, type TrustFacts } from '@/lib/site';
 
 // The page's loaders read the database through Next's data cache; here they are
 // replaced by fixtures (fictional; 555-01xx is reserved for examples).
 const data = vi.hoisted(() => ({
   contact: null as BusinessContact | null,
   facts: null as TrustFacts | null,
+  schema: null as BusinessSchemaFacts | null,
   services: [] as ServiceSummary[],
   towns: [] as Town[],
 }));
@@ -14,6 +15,7 @@ vi.mock('@/lib/prisma', () => ({ prisma: {} }));
 vi.mock('@/lib/business-profile', () => ({
   getBusinessProfile: async () => data.contact,
   getTrustFacts: async () => data.facts,
+  getBusinessSchemaFacts: async () => data.schema,
 }));
 vi.mock('@/lib/services', () => ({ getServiceSummaries: async () => data.services }));
 vi.mock('@/lib/service-areas', () => ({ getActiveTowns: async () => data.towns }));
@@ -41,6 +43,7 @@ const visibleText = (markup: string) =>
 beforeEach(() => {
   data.contact = contact;
   data.facts = NO_TRUST_FACTS;
+  data.schema = null;
   data.services = [
     { slug: 'fixture-cleanouts', name: 'Fixture cleanouts', description: 'Fixture description.' },
     { slug: 'fixture-hauling', name: 'Fixture hauling', description: null },
@@ -157,5 +160,55 @@ describe('homepage copy (CLAUDE.md "No fake data", task rule 12)', () => {
     const markup = await render();
     expect(markup.match(/>Get a free quote<\/a>/g)).toHaveLength(2); // hero and closing band
     expect(markup).toContain('>Get my free quote</button>'); // the hero form
+  });
+});
+
+describe('homepage LocalBusiness JSON-LD (task 11)', () => {
+  const scripts = (markup: string) => [...markup.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+
+  it('renders one script from the profile and the active towns', async () => {
+    data.schema = {
+      name: 'Fixture Hauling',
+      telephone: '617-555-0199',
+      email: null,
+      address: null,
+      hours: [{ days: ['mon', 'tue'], opens: '08:00', closes: '18:00' }],
+    };
+    const found = scripts(await render());
+    expect(found).toHaveLength(1);
+    expect(JSON.parse(found[0])).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'LocalBusiness',
+      name: 'Fixture Hauling',
+      url: 'http://localhost:3000',
+      telephone: '617-555-0199',
+      openingHoursSpecification: [
+        { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday'], opens: '08:00', closes: '18:00' },
+      ],
+      areaServed: [{ '@type': 'City', name: 'Fixtureville' }],
+    });
+  });
+
+  it('renders no JSON-LD without a profile row', async () => {
+    data.schema = null;
+    expect(scripts(await render())).toEqual([]);
+  });
+
+  it('cannot be broken out of by database text', async () => {
+    data.schema = { name: '</script><b>x', telephone: null, email: null, address: null, hours: null };
+    const markup = await render();
+    const found = scripts(markup);
+    expect(found).toHaveLength(1);
+    expect(JSON.parse(found[0]).name).toBe('</script><b>x');
+    expect(markup.match(/<script/g)?.length).toBe(1);
+  });
+});
+
+describe('homepage metadata', () => {
+  it('has the default title, a description and the root canonical URL', async () => {
+    const { metadata } = await import('./page');
+    expect(metadata.title).toEqual({ absolute: 'Junk Removal | Greater Boston' });
+    expect(metadata.description).toEqual(expect.any(String));
+    expect(metadata.alternates?.canonical).toBe('/');
   });
 });

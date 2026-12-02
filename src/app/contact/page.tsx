@@ -5,13 +5,17 @@ import { Container } from '@/components/container';
 import { QuotePanel } from '@/components/home/quote-panel';
 import { Section } from '@/components/section';
 import { getBusinessProfile } from '@/lib/business-profile';
+import { pageMetadata } from '@/lib/seo';
 import { getServicePages } from '@/lib/services';
 
 // Contact: the business phone, email, address and hours from the cached
 // BusinessProfile, a map that loads only on request, and the quote form. Static with hourly ISR; nothing here reads the request.
 
-// Only a basic title for now; the rest of the metadata is task 9.
-export const metadata: Metadata = { title: 'Contact | Junk Removal' };
+export const metadata: Metadata = pageMetadata({
+  title: 'Contact',
+  description: 'Contact us about a junk removal job: call, email or send the quote form for a free quote.',
+  path: '/contact',
+});
 
 /**
  * Layout (DESIGN.md "Layout": the quote form takes a fixed 24rem column on the

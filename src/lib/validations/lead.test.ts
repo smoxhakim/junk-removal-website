@@ -19,9 +19,9 @@ describe('leadSchema', () => {
       address: '   ',
       service: '',
       description: '',
-      website: '',
+      qf_hp: '',
     });
-    expect(parsed).toEqual({ name: 'Fixture Person', phone: '(617) 555-0123', zip: '02139', website: '' });
+    expect(parsed).toEqual({ name: 'Fixture Person', phone: '(617) 555-0123', zip: '02139', qf_hp: '' });
   });
 
   it('accepts every field filled in, ZIP+4 and a +1 phone', () => {
@@ -60,7 +60,7 @@ describe('leadSchema', () => {
   });
 
   it('rejects an over-long honeypot', () => {
-    expect(leadSchema.safeParse({ ...valid, website: 'x'.repeat(LEAD_LIMITS.website + 1) }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...valid, qf_hp: 'x'.repeat(LEAD_LIMITS.qf_hp + 1) }).success).toBe(false);
   });
 
   it('cleans utm values instead of rejecting the lead: cut to length, control characters out, non-strings dropped', () => {

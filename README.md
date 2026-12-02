@@ -145,7 +145,7 @@ JSON to `POST /api/leads` (`src/lib/leads/handler.ts`), which:
    only requests the 10-minute window allows); over the limit it answers `429` with
    `Retry-After`. If Upstash is not configured, unreachable or slower than 1.5 s, the
    request goes through and an error is logged: a lost lead costs more than a missed limit;
-3. answers a filled honeypot field (`website`) like a success (`201`), storing and sending nothing;
+3. answers a filled honeypot field (`qf_hp`) like a success (`201`), storing and sending nothing;
 4. validates with the shared Zod schema (`src/lib/validations/lead.ts`): name, phone (10 US
    digits) and ZIP required; email, address, service and description optional; every
    field trimmed and length-limited; unknown fields rejected; utm_* values are cleaned (never
@@ -171,12 +171,33 @@ Environment variables: `RESEND_API_KEY`, `LEAD_NOTIFICATION_EMAIL`, `LEAD_FROM_E
 address), `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`. Tests mock Upstash and
 Resend; no test sends email or touches Redis.
 
+## SEO and indexing
+- **Environment:** `SITE_URL` (public origin, no path; empty = `http://localhost:3000`) feeds
+  `metadataBase`, canonicals, the sitemap and the JSON-LD (`src/lib/seo.ts`).
+  `SEO_ALLOW_INDEXING` must be exactly `true` to allow indexing; otherwise every page sends
+  `noindex, nofollow`, `robots.txt` disallows everything and `sitemap.xml` is empty. The site
+  holds placeholder business data until the owner supplies real content.
+- **Metadata:** one title template (`%s | Junk Removal`), `pageMetadata()` per page (title,
+  description, canonical, Open Graph, Twitter). A service page uses `Service.metaTitle` /
+  `metaDescription` when set, otherwise its name and short description
+  (`src/lib/service-metadata.ts`). The default Open Graph image is drawn at build time
+  (`src/app/opengraph-image.tsx`) from the wordmark treatment and palette in `DESIGN.md`.
+- **Generated files:** `src/app/robots.ts`, `src/app/sitemap.ts` (public pages plus the active
+  service pages that exist in this deployment; `/dev` and `/api` never). Hourly ISR.
+- **404:** `src/app/not-found.tsx`, prerendered, with links and the call and quote actions.
+- **JSON-LD (homepage):** `LocalBusiness` from the cached BusinessProfile and active towns
+  (`src/lib/local-business-jsonld.ts`). A property is omitted when its data is missing; no
+  rating, review, price range, image or country (none is in the database); nothing at all
+  without a profile row.
+
 ## Deployment (Vercel + Neon)
 1. Push this repo to GitHub and import it as a Vercel project (framework: Next.js).
    Vercel runs `npm run vercel-build`, which applies pending migrations before building.
 2. Add the Neon integration in Vercel (Storage → Neon). It sets `DATABASE_URL` and
    `DATABASE_URL_UNPOOLED` for production and creates a database branch per preview deployment.
 3. Add the remaining environment variables from `.env.example` as each roadmap task needs them.
+   Set `SITE_URL` (the public origin, e.g. `https://www.example.com`) for production; see
+   "SEO and indexing" for `SEO_ALLOW_INDEXING`, which stays unset until launch.
 4. Custom domain: Vercel project → Settings → Domains → add the domain and set the DNS
    records Vercel shows. SSL certificates are issued automatically.
 
@@ -201,6 +222,20 @@ Lead capture, on the first deploy (preview, then production):
 - The function logs show `[leads] stored lead <id>` and no `rate limit off` line.
 - Six quick submissions from one connection: the sixth gets "Too many quote requests".
 
+SEO and indexing, on every deploy (preview, then production), and again at launch:
+- Before launch, `SEO_ALLOW_INDEXING` is **unset** in every environment: view-source of any
+  page shows `<meta name="robots" content="noindex, nofollow">`, `/robots.txt` is
+  `User-Agent: *` / `Disallow: /`, and `/sitemap.xml` is empty.
+- At launch, once the owner's real business details and content are in the database, set
+  `SEO_ALLOW_INDEXING=true` **for Production only** (never Preview) and redeploy: both are read
+  at build time. Then each page shows `index, follow`, `/robots.txt` allows `/` except `/api/`
+  and `/dev/` and names the sitemap, and `/sitemap.xml` lists the public pages and every active
+  service page.
+- `SITE_URL` is the production origin: the canonical link, `og:url`, the sitemap URLs and the
+  JSON-LD `url` all start with it. With it unset they point at `http://localhost:3000`.
+- Check the homepage JSON-LD (view-source, or Google's Rich Results Test) once the real profile
+  is entered: it must list only what the owner supplied.
+
 If a service link is missing or answers 404, the runtime did not get the build's entry and
 re-read the slugs from the database. The fallback is to fix the slug list in the build
 output instead of the data cache: a build step that writes the active slugs to a generated
@@ -209,5 +244,6 @@ that lands, redeploy after activating or adding a service.
 
 ## Current phase
 **Phase 1 — Core Site & Lead Capture** (see `TODO.md` for task-level status).
-Lead capture is live (task 8, see "Lead capture"); metadata, SEO, CWV,
-JSON-LD and GA4 follow (tasks 9–12).
+Lead capture is live (task 8, see "Lead capture"); base technical SEO and the
+homepage JSON-LD are in (tasks 9 and 11, see "SEO and indexing"); CWV and GA4 follow
+(tasks 10 and 12).

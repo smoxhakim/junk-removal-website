@@ -33,8 +33,11 @@ beforeEach(() => {
 });
 
 describe('/contact with a full business profile', () => {
-  it('has a basic title only', () => {
-    expect(metadata).toEqual({ title: 'Contact | Junk Removal' });
+  it('has a title, description and canonical URL', () => {
+    expect(metadata.title).toBe('Contact');
+    expect(metadata.description).toEqual(expect.any(String));
+    expect(metadata.alternates?.canonical).toBe('/contact');
+    expect(metadata.openGraph).toMatchObject({ title: 'Contact | Junk Removal', url: '/contact' });
   });
 
   it('has one h1, then h2s in order, inside a section named by the h1', async () => {

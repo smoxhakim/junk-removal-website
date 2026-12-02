@@ -62,6 +62,8 @@ export async function findServicePages(db: ServiceReader): Promise<ServicePage[]
       processSteps: true,
       pricingGuidance: true,
       heroImage: true,
+      metaTitle: true,
+      metaDescription: true,
     },
     orderBy: [{ name: 'asc' }, { slug: 'asc' }],
   });
@@ -80,6 +82,8 @@ export async function findServicePages(db: ServiceReader): Promise<ServicePage[]
         processSteps: parseProcessSteps(row.slug, row.processSteps),
         pricingGuidance: blankToNull(row.pricingGuidance),
         heroImage: allowedHeroImage(row.slug, row.heroImage),
+        metaTitle: blankToNull(row.metaTitle),
+        metaDescription: blankToNull(row.metaDescription),
       },
     ];
   });
