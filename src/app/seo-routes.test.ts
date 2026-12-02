@@ -40,7 +40,7 @@ describe('sitemap.xml', () => {
     vi.stubEnv('SITE_URL', 'https://www.example.com');
     const { default: sitemap } = await import('./sitemap');
     expect((await sitemap()).map((entry) => entry.url)).toEqual([
-      'https://www.example.com',
+      'https://www.example.com/',
       'https://www.example.com/services',
       'https://www.example.com/service-areas',
       'https://www.example.com/contact',

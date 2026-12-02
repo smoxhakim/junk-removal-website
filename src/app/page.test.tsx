@@ -209,6 +209,6 @@ describe('homepage metadata', () => {
     const { metadata } = await import('./page');
     expect(metadata.title).toEqual({ absolute: 'Junk Removal | Greater Boston' });
     expect(metadata.description).toEqual(expect.any(String));
-    expect(metadata.alternates?.canonical).toBe('/');
+    expect(metadata.alternates?.canonical).toBe('http://localhost:3000/');
   });
 });

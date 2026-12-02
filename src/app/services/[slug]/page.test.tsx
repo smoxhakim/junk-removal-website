@@ -95,7 +95,7 @@ describe('routing', () => {
     const meta = await page.generateMetadata({ params: Promise.resolve({ slug: 'alpha' }) });
     expect(meta.title).toBe('Fixture alpha');
     expect(meta.description).toBe('Fixture alpha: Fixture short description of alpha.');
-    expect(meta.alternates?.canonical).toBe('/services/alpha');
+    expect(meta.alternates?.canonical).toBe('http://localhost:3000/services/alpha');
     expect(await page.generateMetadata({ params: Promise.resolve({ slug: 'nope' }) })).toEqual({});
   });
 });
