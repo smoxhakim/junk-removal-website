@@ -207,7 +207,7 @@ describe('homepage LocalBusiness JSON-LD (task 11)', () => {
 describe('homepage metadata', () => {
   it('has the default title, a description and the root canonical URL', async () => {
     const { metadata } = await import('./page');
-    expect(metadata.title).toEqual({ absolute: 'Junk Removal | Greater Boston' });
+    expect(metadata.title).toEqual({ absolute: 'Junk Fleet | Greater Boston' });
     expect(metadata.description).toEqual(expect.any(String));
     expect(metadata.alternates?.canonical).toBe('http://localhost:3000/');
   });

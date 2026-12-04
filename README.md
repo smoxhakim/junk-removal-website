@@ -177,7 +177,7 @@ Resend; no test sends email or touches Redis.
   `SEO_ALLOW_INDEXING` must be exactly `true` to allow indexing; otherwise every page sends
   `noindex, nofollow`, `robots.txt` disallows everything and `sitemap.xml` is empty. The site
   holds placeholder business data until the owner supplies real content.
-- **Metadata:** one title template (`%s | Junk Removal`), `pageMetadata()` per page (title,
+- **Metadata:** one title template (`%s | Junk Fleet`), `pageMetadata()` per page (title,
   description, canonical, Open Graph, Twitter). A service page uses `Service.metaTitle` /
   `metaDescription` when set, otherwise its name and short description
   (`src/lib/service-metadata.ts`). The default Open Graph image is drawn at build time

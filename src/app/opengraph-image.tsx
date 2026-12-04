@@ -1,21 +1,21 @@
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import { ImageResponse } from 'next/og';
-import { getBusinessProfile } from '@/lib/business-profile';
-import { BUSINESS_NAME_PLACEHOLDER } from '@/lib/site';
+import { BRAND_NAME } from '@/lib/site';
 
-// Default Open Graph / Twitter image, drawn at build time from the DESIGN.md
-// wordmark treatment (lowercase, heavy, Commonwealth blue, brick full stop) and
-// palette on granite. No external assets; the business name comes from the
-// cached BusinessProfile (the marked placeholder until the owner supplies it).
-export const alt = 'Junk removal in Greater Boston';
+// Default Open Graph / Twitter image, drawn at build time: the outlined lockup
+// from public/brand (mark + wordmark, so no font loads) and DESIGN.md palette
+// on granite. Static brand art: it does not read the database.
+export const alt = `${BRAND_NAME}: junk removal in Greater Boston`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 export const revalidate = 3600;
 
-const COLORS = { granite: '#F3F5F7', blue: '#2356A0', brick: '#A33B27', ink: '#1A2029', slate: '#4B5563' };
+const COLORS = { granite: '#F3F5F7', blue: '#2356A0', ink: '#1A2029', slate: '#4B5563' };
 
 export default async function OpenGraphImage() {
-  const name = ((await getBusinessProfile())?.name ?? BUSINESS_NAME_PLACEHOLDER).toLowerCase();
-  const fontSize = name.length > 28 ? 72 : name.length > 16 ? 104 : 136;
+  const lockup = await readFile(path.join(process.cwd(), 'public', 'brand', 'lockup-light.svg'));
+  const src = `data:image/svg+xml;base64,${lockup.toString('base64')}`;
   return new ImageResponse(
     (
       <div
@@ -30,11 +30,9 @@ export default async function OpenGraphImage() {
           borderLeft: `24px solid ${COLORS.blue}`,
         }}
       >
-        <div style={{ display: 'flex', flexWrap: 'wrap', fontSize, fontWeight: 800, color: COLORS.blue, lineHeight: 1.05 }}>
-          {name}
-          <span style={{ color: COLORS.brick }}>.</span>
-        </div>
-        <div style={{ marginTop: 32, fontSize: 44, color: COLORS.ink }}>Junk removal in Greater Boston</div>
+        {/* eslint-disable-next-line @next/next/no-img-element -- next/og renders plain elements */}
+        <img src={src} width={800} height={201} alt="" />
+        <div style={{ marginTop: 40, fontSize: 44, color: COLORS.ink }}>Junk removal in Greater Boston</div>
         <div style={{ marginTop: 16, fontSize: 32, color: COLORS.slate }}>Free quotes. Residential and commercial.</div>
       </div>
     ),

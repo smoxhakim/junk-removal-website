@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BUSINESS_NAME_PLACEHOLDER, type BusinessContact } from '@/lib/site';
+import { BRAND_NAME, type BusinessContact } from '@/lib/site';
 import { CallBar } from './call-bar';
 import { SiteFooter } from './site-footer';
 import { SiteHeader } from './site-header';
@@ -34,10 +34,13 @@ describe('site chrome without a BusinessProfile row', () => {
   const footer = html(<SiteFooter contact={null} services={[]} />);
   const callBar = html(<CallBar contact={null} />);
 
-  it('shows the marked placeholder wordmark', () => {
-    expect(header).toContain(BUSINESS_NAME_PLACEHOLDER);
-    expect(header).toContain('data-placeholder=""');
-    expect(footer).toContain(BUSINESS_NAME_PLACEHOLDER);
+  it('falls back to the brand name for the wordmark, with the mark in the header only', () => {
+    expect(BRAND_NAME).toBe('Junk Fleet');
+    expect(header).toContain(BRAND_NAME);
+    expect(header).toContain('/brand/mark-light.svg');
+    expect(header).not.toContain('data-placeholder');
+    expect(footer).toContain(BRAND_NAME);
+    expect(footer).not.toContain('/brand/mark');
   });
 
   it('renders no phone link, call button, address, email or hours', () => {
@@ -72,7 +75,7 @@ describe('site chrome with a BusinessProfile row', () => {
 
   it('uses the business name for the wordmark', () => {
     expect(header).toContain('Fixture Hauling');
-    expect(header).not.toContain(BUSINESS_NAME_PLACEHOLDER);
+    expect(header).not.toContain(BRAND_NAME);
   });
 
   it('links the phone number in the header and footer', () => {

@@ -135,7 +135,7 @@ describe('development seed wiring', () => {
 
 describe('development seed data', () => {
   it('is recognisably fictional and invents no credentials', () => {
-    expect(seedBusinessProfile.name).toBe('Example Junk Removal');
+    expect(seedBusinessProfile.name).toBe('Junk Fleet');
     expect(seedBusinessProfile.phone).toMatch(/^617-555-01\d\d$/);
     expect(seedBusinessProfile.email).toMatch(/@example\.com$/);
     expect(seedBusinessProfile.licenseNumber).toBeNull();
