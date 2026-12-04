@@ -30,7 +30,6 @@ export default async function OpenGraphImage() {
           borderLeft: `24px solid ${COLORS.blue}`,
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element -- next/og renders plain elements */}
         <img src={src} width={800} height={201} alt="" />
         <div style={{ marginTop: 40, fontSize: 44, color: COLORS.ink }}>Junk removal in Greater Boston</div>
         <div style={{ marginTop: 16, fontSize: 32, color: COLORS.slate }}>Free quotes. Residential and commercial.</div>

@@ -1,5 +1,3 @@
-/* eslint-disable @next/next/no-img-element -- a 2 KB static SVG: next/image adds nothing */
-
 /**
  * The jf. companion mark (DESIGN.md "Brand"), from public/brand. Two files, one
  * per colour scheme: the picture swaps with the visitor's OS setting, like the

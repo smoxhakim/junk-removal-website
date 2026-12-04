@@ -176,7 +176,8 @@ Resend; no test sends email or touches Redis.
   `metadataBase`, canonicals, the sitemap and the JSON-LD (`src/lib/seo.ts`).
   `SEO_ALLOW_INDEXING` must be exactly `true` to allow indexing; otherwise every page sends
   `noindex, nofollow`, `robots.txt` disallows everything and `sitemap.xml` is empty. The site
-  holds placeholder business data until the owner supplies real content.
+  holds placeholder business data until the owner supplies real content, and stays noindex while
+  the stored profile holds demo data, whatever this variable says (see "Loading content").
 - **Metadata:** one title template (`%s | Junk Fleet`), `pageMetadata()` per page (title,
   description, canonical, Open Graph, Twitter). A service page uses `Service.metaTitle` /
   `metaDescription` when set, otherwise its name and short description
@@ -189,6 +190,42 @@ Resend; no test sends email or touches Redis.
   (`src/lib/local-business-jsonld.ts`). A property is omitted when its data is missing; no
   rating, review, price range, image or country (none is in the database); nothing at all
   without a profile row.
+
+## Loading content
+`content/demo.json` (fictional) and, later, `content/site.json` (the owner's real facts) are
+loaded with `npm run content:apply`; `content/README.md` documents every field. It validates the
+file (unknown fields rejected, every problem reported with its path), upserts the single
+`BusinessProfile` and upserts services and service areas by `slug` in one transaction. It never
+deletes a row and never touches `QuoteRequest` or `LeadPhoto`. Without `--apply` it is a dry run
+that reads the database and prints what would be created, updated or unchanged per table. A
+second run reports no changes. The connection string is read from the env file only (never from
+the shell) and is never printed; it uses the dev seed's URL checks.
+
+Options: `--file <path>` (default `content/site.json`), `--env-file <path>` (default `.env`),
+`--confirm-host <host>`, `--apply`. Any host other than `localhost` or `127.0.0.1` is refused
+unless `--confirm-host` equals the host in the connection string.
+
+Local (the Docker database in `.env`):
+```bash
+npm run content:apply -- --file content/demo.json
+npm run content:apply -- --file content/demo.json --apply
+```
+
+Production (the real file, run from your own machine). Put the production `DATABASE_URL` in
+`.env.production.local` (gitignored by the `.env.*` rule; check with
+`git check-ignore -v .env.production.local`). Use the **host** of that URL as `<host>`:
+```bash
+npm run content:apply -- --file content/site.json --env-file .env.production.local --confirm-host <host>
+npm run content:apply -- --file content/site.json --env-file .env.production.local --confirm-host <host> --apply
+```
+Dry run first and read it; then `--apply`; then redeploy (pages read the database at build time
+and refresh hourly). Re-run the "Deploy checks" below after the first load: every service link
+must return 200.
+
+While the stored profile still holds demo data (a 555-01xx phone, an example.com email or the
+placeholder address), every page stays `noindex`, `robots.txt` disallows everything and the
+sitemap is empty, **even with `SEO_ALLOW_INDEXING=true`**; the build logs a warning
+(`[seo] ... still holds demo data`).
 
 ## Analytics (GA4)
 - `NEXT_PUBLIC_GA4_MEASUREMENT_ID` (`G-XXXXXXXXXX`, read at build time). Unset or malformed: no
@@ -264,6 +301,10 @@ SEO and indexing, on every deploy (preview, then production), and again at launc
   JSON-LD `url` all start with it. With it unset they point at `http://localhost:3000`.
 - Check the homepage JSON-LD (view-source, or Google's Rich Results Test) once the real profile
   is entered: it must list only what the owner supplied.
+- After the first real content load ("Loading content"), every service link answers 200:
+  `curl -s -o /dev/null -w "%{http_code} %{url_effective}\n" <SITE_URL>/services/<slug>` for each
+  slug in `content/site.json`, and no page still shows a demo value. While any demo value
+  remains in the database the site stays noindex even with `SEO_ALLOW_INDEXING=true`.
 
 If a service link is missing or answers 404, the runtime did not get the build's entry and
 re-read the slugs from the database. The fallback is to fix the slug list in the build

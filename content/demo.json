@@ -1,0 +1,222 @@
+{
+  "demo": true,
+  "businessProfile": {
+    "name": "Junk Fleet",
+    "phone": "617-555-0142",
+    "email": "hello@example.com",
+    "address": "123 Placeholder Street",
+    "city": "Boston",
+    "state": "MA",
+    "zip": "02108",
+    "hours": {
+      "mon": {
+        "open": "08:00",
+        "close": "18:00"
+      },
+      "tue": {
+        "open": "08:00",
+        "close": "18:00"
+      },
+      "wed": {
+        "open": "08:00",
+        "close": "18:00"
+      },
+      "thu": {
+        "open": "08:00",
+        "close": "18:00"
+      },
+      "fri": {
+        "open": "08:00",
+        "close": "18:00"
+      },
+      "sat": {
+        "open": "09:00",
+        "close": "15:00"
+      }
+    }
+  },
+  "services": [
+    {
+      "slug": "residential-cleanouts",
+      "name": "Residential cleanouts",
+      "shortDescription": "Clearing unwanted items out of homes, basements, attics and garages.",
+      "longDescription": "A residential cleanout clears unwanted things out of a home: one room, a basement, an attic, a garage or the whole house.\n\nYou show the crew what goes and what stays. They carry the items out, load them onto the truck and take them away.\n\nPeople book one before a move, during a renovation, when a room needs a new use, or simply to get space back.",
+      "processSteps": [
+        {
+          "title": "Tell us what needs to go",
+          "body": "Use the quote form to describe what needs to go and where it is in the home."
+        },
+        {
+          "title": "Get a quote",
+          "body": "We reply with a quote for the job."
+        },
+        {
+          "title": "Walk the crew through",
+          "body": "On the day, show the crew each room and point out what to take and what to leave."
+        },
+        {
+          "title": "We load it and haul it away",
+          "body": "The crew carries everything out, loads the truck and takes it away."
+        }
+      ]
+    },
+    {
+      "slug": "commercial-cleanouts",
+      "name": "Commercial cleanouts",
+      "shortDescription": "Clearing out offices, storefronts and other business spaces.",
+      "longDescription": "A commercial cleanout clears unwanted furniture, fixtures and other items out of a business space: an office, a storefront, a stockroom or a unit between tenants.\n\nThe job is planned with you: when the crew can work in the space, how they get in, and any building rules they need to follow, such as a loading dock or an elevator booking.",
+      "processSteps": [
+        {
+          "title": "Describe the space",
+          "body": "Use the quote form to tell us what needs to go, where the space is and how to get in."
+        },
+        {
+          "title": "Get a quote",
+          "body": "We reply with a quote for the job."
+        },
+        {
+          "title": "Agree on the plan",
+          "body": "We agree on when the crew can work and the building rules they need to follow."
+        },
+        {
+          "title": "We clear the space",
+          "body": "The crew carries the items out, loads the truck and takes them away."
+        }
+      ]
+    },
+    {
+      "slug": "furniture-appliance-removal",
+      "name": "Furniture and appliance removal",
+      "shortDescription": "Taking away old furniture and household appliances.",
+      "longDescription": "Furniture and appliance removal takes away the furniture and household appliances you no longer want, one piece or several.\n\nShow the crew where each piece is. They carry it out, load it onto the truck and take it away.\n\nIt can be a job on its own or part of a larger cleanout.",
+      "processSteps": [
+        {
+          "title": "Tell us what needs to go",
+          "body": "Use the quote form to describe each piece and where it is."
+        },
+        {
+          "title": "Get a quote",
+          "body": "We reply with a quote for the job."
+        },
+        {
+          "title": "We haul it away",
+          "body": "On the day, the crew carries each piece out, loads the truck and takes it away."
+        }
+      ]
+    },
+    {
+      "slug": "estate-hoarding-cleanouts",
+      "name": "Estate and hoarding cleanouts",
+      "shortDescription": "Clearing out a home for an estate settlement or a hoarding cleanup.",
+      "longDescription": "An estate cleanout clears a home after a death or a move into care, often while a family is settling the estate. A hoarding cleanout clears a home where belongings have built up over many years.\n\nBoth are planned with the family. You decide what is kept, what is set aside for relatives and what goes, and the crew works around those decisions.\n\nTell us about the home and anything that needs special handling, and we plan the job with you.",
+      "processSteps": [
+        {
+          "title": "Tell us about the home",
+          "body": "Use the quote form to describe the home and what needs to go."
+        },
+        {
+          "title": "Get a quote",
+          "body": "We reply with a quote for the job."
+        },
+        {
+          "title": "Set aside what stays",
+          "body": "Mark or set aside everything the family is keeping, so the crew knows what to leave."
+        },
+        {
+          "title": "We clear the home",
+          "body": "The crew carries out what goes, loads the truck and takes it away."
+        }
+      ]
+    },
+    {
+      "slug": "construction-debris-removal",
+      "name": "Construction debris removal",
+      "shortDescription": "Hauling away debris left over from renovation and building work.",
+      "longDescription": "Construction debris removal hauls away what is left over after renovation or building work, from a single room to a larger project.\n\nIt suits homeowners finishing a renovation and contractors clearing a site.\n\nTell us what the debris is, roughly how much there is and where it is on the property.",
+      "processSteps": [
+        {
+          "title": "Describe the debris",
+          "body": "Use the quote form to tell us what the debris is, roughly how much there is and where it is."
+        },
+        {
+          "title": "Get a quote",
+          "body": "We reply with a quote for the job."
+        },
+        {
+          "title": "We load it and haul it away",
+          "body": "The crew loads the debris onto the truck and takes it away."
+        }
+      ]
+    },
+    {
+      "slug": "yard-waste-removal",
+      "name": "Yard waste removal",
+      "shortDescription": "Removing branches, brush and other yard waste.",
+      "longDescription": "Yard waste removal takes away what builds up in a yard or garden, for example after a seasonal cleanup, pruning or a storm.\n\nShow the crew where the yard waste is. They load it onto the truck and take it away.",
+      "processSteps": [
+        {
+          "title": "Tell us what needs to go",
+          "body": "Use the quote form to describe the yard waste and where it is on the property."
+        },
+        {
+          "title": "Get a quote",
+          "body": "We reply with a quote for the job."
+        },
+        {
+          "title": "We load it and haul it away",
+          "body": "The crew loads the yard waste onto the truck and takes it away."
+        }
+      ]
+    }
+  ],
+  "serviceAreas": [
+    {
+      "slug": "boston",
+      "name": "Boston",
+      "state": "MA",
+      "county": "Suffolk County"
+    },
+    {
+      "slug": "brookline",
+      "name": "Brookline",
+      "state": "MA",
+      "county": "Norfolk County"
+    },
+    {
+      "slug": "cambridge",
+      "name": "Cambridge",
+      "state": "MA",
+      "county": "Middlesex County"
+    },
+    {
+      "slug": "malden",
+      "name": "Malden",
+      "state": "MA",
+      "county": "Middlesex County"
+    },
+    {
+      "slug": "medford",
+      "name": "Medford",
+      "state": "MA",
+      "county": "Middlesex County"
+    },
+    {
+      "slug": "newton",
+      "name": "Newton",
+      "state": "MA",
+      "county": "Middlesex County"
+    },
+    {
+      "slug": "quincy",
+      "name": "Quincy",
+      "state": "MA",
+      "county": "Norfolk County"
+    },
+    {
+      "slug": "somerville",
+      "name": "Somerville",
+      "state": "MA",
+      "county": "Middlesex County"
+    }
+  ]
+}
