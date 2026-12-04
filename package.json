@@ -21,7 +21,8 @@
     "prisma:validate": "prisma validate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
-    "db:seed": "prisma db seed"
+    "db:seed": "prisma db seed",
+    "content:apply": "tsx prisma/content-cli.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "5.9.2",

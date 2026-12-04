@@ -1,6 +1,6 @@
 ---
 # gstack: design-md-format=spec
-name: Greater Boston Junk Removal (name TBD)
+name: Junk Fleet
 description: Brick & Harbor. Commonwealth blue for every action over a quiet, drifting brick-course texture, cool granite neutrals and real crew photos, for a fast, trustworthy, local junk removal site on a phone.
 colors:
   background: "#F3F5F7"        # granite
@@ -151,13 +151,13 @@ components:
     opacityDark: 0.0725
 ---
 
-# Greater Boston Junk Removal (name TBD)
+# Junk Fleet
 
 ## Overview
 
 **Creative North Star:** Brick & Harbor. Commonwealth blue carries every action and the feeling of trust; a quiet brick-course texture and real crew photos say "local crew" before the visitor reads a word; the layout makes the quote and the call the fastest things on the screen.
 **The one thing to remember (owner, 2026-11-28):** "Fast quote, local crew": I sent a photo and got a real price fast, from a crew that knows my street. Every decision below serves it.
-**Product context:** Marketing site for a Greater Boston junk removal business (name and logo not decided). Visitors: homeowners, renters, landlords, property managers, small businesses, mostly on a phone from local search. Goal: a call or a quote request. Stack: Next.js 16 App Router, Tailwind CSS 3.4, shadcn/ui (next task), fonts via next/font.
+**Product context:** Marketing site for Junk Fleet, a junk removal business that starts in Greater Boston (a non-geographic brand: the name carries no town). Visitors: homeowners, renters, landlords, property managers, small businesses, mostly on a phone from local search. Goal: a call or a quote request. Stack: Next.js 16 App Router, Tailwind CSS 3.4, shadcn/ui (next task), fonts via next/font.
 **Mode per surface:**
 - Persuade: public site (homepage, service pages, service-area page, contact, quote form).
 - Operate: admin lead inbox and content tools (Phase 4), same tokens, denser spacing, no background texture.
@@ -292,22 +292,29 @@ Kept for reference; not part of the system.
 
 Blue options compared for this revision (all AA): Harbor navy #1F4E79 (white 8.66:1), **Commonwealth blue #2356A0 (chosen, 7.22:1)**, Slate blue #36597B (7.31:1). All palettes were checked against WCAG AA, and all faces were verified in next/font's Google font data.
 
-## Wordmark and name
+## Brand
 
-The business name and logo are not decided. Treatment for any name: lowercase, Bricolage Grotesque 800 at width 85, letter-spacing −0.035em, Commonwealth blue, ending in a brick full stop (for example `hub haul.`). Text only, no icon, so it renames by changing the string.
+**Name:** Junk Fleet (no town in the name: the business starts in Greater Boston and may grow beyond it). The name is written once in code, `BRAND_NAME` in `src/lib/site.ts`; the header and footer read the name from the BusinessProfile and fall back to it. The domain is configured through `SITE_URL`, never written in code.
 
-**Name candidates (suggestions only; no domain or trademark availability was checked, and none is claimed):**
-1. **Hub Haul**: Boston is "the Hub"; short, fast, fits a truck door.
-2. **Commonwealth Hauling Co.**: Massachusetts is a Commonwealth; sounds established to landlords and businesses (and echoes the chosen blue).
-3. **Wicked Clear**: local slang, friendly and memorable; possibly too jokey for business customers.
-4. **Three-Decker Hauling**: named for the area's triple-decker houses; speaks to landlords and renters.
-5. **Clean Curb Co.**: names the outcome; still works if the service area grows.
+**Wordmark:** `junk fleet.` Lowercase, Bricolage Grotesque 800 at width 85, letter-spacing −0.035em, Commonwealth blue (dark: `#93B4EC`), ending in a brick full stop (dark: `#E8836B`). Text on the page; in files it is outlined paths from the font (OFL), so the logo never depends on a loaded font.
 
-The names of Boston competitors found in research (1-800-GOT-JUNK, The Junkluggers, Junk King) were avoided.
+**Mark:** `jf.`, chosen 2026-12-04 from three options and six variants. The letters `jf` in the wordmark's face and weight, set on a rounded square (14/64 radius) in Commonwealth blue with white letters, followed by a round full stop. The stop is terracotta orange `#F4A27E` on the blue tile (brick red has no contrast on blue) and brick `#A33B27` on the dark tile (`#93B4EC`, letters `#0D131B`). It is the favicon, app icon, social avatar and truck-door mark, and sits beside the wordmark in the header.
+
+**Files** (`public/brand/`, outlined SVG paths, light and dark of each): `wordmark-*.svg`, `mark-*.svg`, `lockup-*.svg` (mark, then wordmark, centred on the x-height). The favicon (`src/app/icon.svg`, follows the OS colour scheme, plus `favicon.ico` for older browsers), `src/app/apple-icon.png` (180 px, full-bleed light tile) and the Open Graph and Twitter image (`src/app/opengraph-image.tsx`, which draws `lockup-light.svg`) come from the same art. Outlines were taken from the Bricolage Grotesque variable font at wght 800, wdth 85, opsz 32.
+
+**Clear space:** the height of the mark's full stop (about 1/8 of the mark's height) on every side of the mark, and the same around the wordmark and lockup. In the header the mark is 32 px with an 8 px gap to the wordmark.
+
+**Minimum sizes:** mark 16 px (favicon); wordmark 80 px wide; lockup 120 px wide. Below that, use the mark alone.
+
+**One-colour use** (truck door, stamp, fax): the mark and wordmark in a single colour with the full stops in that same colour, white on Commonwealth blue or ink on white.
+
+**Do not:** set the name in another typeface or with the full stop in blue; stretch, outline, rotate, shadow or put a gradient on the mark; put brick red on the blue tile (use the orange stop); place the wordmark on photos or on the brick texture's lines without a solid panel; add a town to the name; draw a truck or other clip-art beside it.
+
+**Earlier name candidates** (before 2026-12-04; Junk Fleet was chosen by the owner): Hub Haul, Commonwealth Hauling Co., Wicked Clear, Three-Decker Hauling, Clean Curb Co.
 
 ## Owner inputs still needed
 
-Business name and logo decision; phone, email, address and hours (the dev seed holds fictional placeholders); real crew and job photos; license and insurance details; services offered and items accepted or refused; price ranges; reviews. Until the owner supplies them, pages use clearly marked placeholders driven from the database or config (see CLAUDE.md), never invented values.
+Phone, email, address and hours (the dev seed holds fictional placeholders); real crew and job photos; license and insurance details; services offered and items accepted or refused; price ranges; reviews. Until the owner supplies them, pages use clearly marked placeholders driven from the database or config (see CLAUDE.md), never invented values.
 
 ## Decisions Log
 | Date | Decision | Rationale |
@@ -319,3 +326,4 @@ Business name and logo decision; phone, email, address and hours (the dev seed h
 | 2026-11-28 | Photo slots added (hero 3:2 / 4:3, crew 4:5, before/after 4:3) | Real crew and job photos are the main trust signal; marked placeholders until supplied |
 | 2026-11-28 | Uniform brick-course background in the hero and "Where we work", subtle by default, CSS transform drift + CSS scroll reveal | Owner asked for a page that does not feel flat, edge to edge with text on top, readable in both themes, within LCP limits |
 | 2026-12-01 | Mobile navigation: one row of plain links (Services, Where we work, Contact) under the header below 1024px; desktop Services menu ends with All services; footer links in two labelled groups | Six service pages made footer-only navigation too slow for phone visitors landing deep from search; plain links need no JavaScript and keep 48px targets, costing one 48px row (owner-approved in Task 5) |
+| 2026-12-04 | Brand: name Junk Fleet (non-geographic), wordmark `junk fleet.`, companion mark `jf.` (blue tile, white letters, orange full stop on the tile) with outlined SVG assets in `public/brand/` | Owner chose the name and picked option A (jf. monogram) from three options and six variants; brick red cannot be seen on the blue tile, so the tile's stop uses the terracotta already in the palette |

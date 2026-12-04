@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
+import { BRAND_NAME } from '@/lib/site';
 
 // Site-wide SEO settings, read from the environment (server only). Pages build
 // their metadata with pageMetadata(); the layout applies the indexing switch.
 
-/** Shown after every page title ("Services | Junk Removal") and as the Open Graph site name. */
-export const SITE_NAME = 'Junk Removal';
+/** Shown after every page title ("Services | Junk Fleet") and as the Open Graph site name. */
+export const SITE_NAME = BRAND_NAME;
 
 export const DEFAULT_DESCRIPTION = 'Fast, reliable residential & commercial junk removal across Greater Boston.';
 

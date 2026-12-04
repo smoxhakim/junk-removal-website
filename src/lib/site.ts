@@ -4,8 +4,12 @@
 // never reach the browser (src/components/site/imports.test.ts loads the chrome
 // and the homepage sections without a database).
 
-/** Shown in the wordmark until the owner supplies a business name. */
-export const BUSINESS_NAME_PLACEHOLDER = 'Business name (placeholder)';
+/**
+ * The brand name: the wordmark's fallback when the BusinessProfile has no
+ * name, the site name in page titles and Open Graph. The one place it is
+ * written; a non-geographic brand, so it carries no town.
+ */
+export const BRAND_NAME = 'Junk Fleet';
 
 export type HoursGroup = { days: string; hours: string };
 

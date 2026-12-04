@@ -5,6 +5,7 @@ import { CallBar } from '@/components/site/call-bar';
 import { SiteFooter } from '@/components/site/site-footer';
 import { SiteHeader } from '@/components/site/site-header';
 import { getBusinessProfile } from '@/lib/business-profile';
+import { isSiteIndexable } from '@/lib/indexing';
 import { getActiveServices } from '@/lib/navigation';
 import { DEFAULT_DESCRIPTION, getSiteUrl, robotsMetadata, SITE_NAME } from '@/lib/seo';
 import { cn } from '@/lib/utils';
@@ -15,16 +16,19 @@ import './globals.css';
 
 // Site-wide defaults. Pages add their own title, description and canonical with
 // pageMetadata() (src/lib/seo.ts). Every page sends noindex until
-// SEO_ALLOW_INDEXING=true is set (README "Deploy checks"). The default Open
-// Graph image is src/app/opengraph-image.tsx.
-export const metadata: Metadata = {
-  metadataBase: new URL(getSiteUrl()),
-  title: { default: `${SITE_NAME} | Greater Boston`, template: `%s | ${SITE_NAME}` },
-  description: DEFAULT_DESCRIPTION,
-  robots: robotsMetadata(),
-  openGraph: { type: 'website', siteName: SITE_NAME, locale: 'en_US' },
-  twitter: { card: 'summary_large_image' },
-};
+// SEO_ALLOW_INDEXING=true is set and the stored profile holds no demo data
+// (README "Deploy checks"). The default Open Graph image is
+// src/app/opengraph-image.tsx.
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    metadataBase: new URL(getSiteUrl()),
+    title: { default: `${SITE_NAME} | Greater Boston`, template: `%s | ${SITE_NAME}` },
+    description: DEFAULT_DESCRIPTION,
+    robots: robotsMetadata(await isSiteIndexable()),
+    openGraph: { type: 'website', siteName: SITE_NAME, locale: 'en_US' },
+    twitter: { card: 'summary_large_image' },
+  };
+}
 // Business details and services are read from the database at build time and
 // refreshed hourly (ISR), so public pages stay static. Do not call request-time
 // APIs (cookies, headers, searchParams) here: every route would turn dynamic

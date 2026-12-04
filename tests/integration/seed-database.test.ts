@@ -54,7 +54,7 @@ describe.skipIf(!canWriteToDatabase())('dev seed (database)', () => {
       for (let run = 0; run < 2; run++) {
         expect(await seedDatabase(tx)).toEqual({
           ok: true,
-          profileName: 'Example Junk Removal',
+          profileName: 'Junk Fleet',
           services: 6,
           serviceAreas: 8,
         });

@@ -25,7 +25,7 @@ describe('/services', () => {
     expect(metadata.title).toBe('Services');
     expect(metadata.description).toEqual(expect.any(String));
     expect(metadata.alternates?.canonical).toBe('http://localhost:3000/services');
-    expect(metadata.openGraph).toMatchObject({ title: 'Services | Junk Removal', url: 'http://localhost:3000/services' });
+    expect(metadata.openGraph).toMatchObject({ title: 'Services | Junk Fleet', url: 'http://localhost:3000/services' });
   });
 
   it('lists every service with a page as a linked card, one h1 and h2 card names', async () => {

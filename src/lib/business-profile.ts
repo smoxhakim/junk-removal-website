@@ -11,6 +11,7 @@ import {
   type OpeningHoursSpec,
   type TrustFacts,
 } from '@/lib/site';
+import { isDemoBusiness } from '@/lib/demo-data';
 import { toTrustFacts } from '@/lib/trust-facts';
 
 // Server-only loader. Business facts shown in the site chrome (header, footer,
@@ -250,6 +251,8 @@ export type ProfileSnapshot = {
   facts: TrustFacts;
   /** For the homepage LocalBusiness JSON-LD; null when there is no profile row. */
   schema: BusinessSchemaFacts | null;
+  /** The row still holds demo data (src/lib/demo-data.ts): the site must not be indexed. False without a row. */
+  demo: boolean;
 };
 
 /**
@@ -278,9 +281,9 @@ export async function findProfileSnapshot(db: ProfileReader): Promise<ProfileSna
   });
   if (!row) {
     warn('all contact details', 'no BusinessProfile row (pages show the placeholder name and no phone)');
-    return { contact: null, facts: NO_TRUST_FACTS, schema: null };
+    return { contact: null, facts: NO_TRUST_FACTS, schema: null, demo: false };
   }
-  return { contact: toBusinessContact(row), facts: toTrustFacts(row), schema: toSchemaFacts(row) };
+  return { contact: toBusinessContact(row), facts: toTrustFacts(row), schema: toSchemaFacts(row), demo: isDemoBusiness(row) };
 }
 
 /** The contact details of the oldest BusinessProfile row, or null when there is none. */
@@ -301,3 +304,6 @@ export const getBusinessSchemaFacts = cache(async () => (await readProfileSnapsh
 
 /** The homepage trust facts, from the same cached snapshot as getBusinessProfile. */
 export const getTrustFacts = cache(async () => (await readProfileSnapshot()).facts);
+
+/** Whether the stored profile still holds demo data, from the same cached snapshot. */
+export const getIsDemoProfile = cache(async () => (await readProfileSnapshot()).demo);

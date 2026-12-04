@@ -62,6 +62,7 @@ describe('findProfileSnapshot', () => {
     const snapshot = await findProfileSnapshot({ businessProfile: { findFirst } } as never);
     expect(snapshot.facts.license).toBe('Fixture license 0000');
     expect(snapshot.contact?.name).toBe('Fixture Hauling');
+    expect(snapshot.demo).toBe(true); // the fixture's 555-01xx phone and example.com email
     expect(findFirst).toHaveBeenCalledTimes(1);
     expect(findFirst).toHaveBeenCalledWith(
       expect.objectContaining({ orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] }),
@@ -71,7 +72,7 @@ describe('findProfileSnapshot', () => {
   it('returns no contact and no facts without a row', async () => {
     warnings();
     const findFirst = vi.fn().mockResolvedValue(null);
-    expect(await findProfileSnapshot({ businessProfile: { findFirst } } as never)).toEqual({ contact: null, facts: NO_TRUST_FACTS, schema: null });
+    expect(await findProfileSnapshot({ businessProfile: { findFirst } } as never)).toEqual({ contact: null, facts: NO_TRUST_FACTS, schema: null, demo: false });
   });
 });
 

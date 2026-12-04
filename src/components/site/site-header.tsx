@@ -29,7 +29,7 @@ export function SiteHeader({ contact, services }: SiteHeaderProps) {
   return (
     <header className="border-b border-hairline bg-surface">
       <Container className="flex flex-wrap items-center gap-x-md gap-y-xs py-sm lg:gap-x-xl">
-        <Wordmark name={contact?.name ?? null} className="grow basis-36 lg:grow-0 lg:basis-auto" />
+        <Wordmark withMark name={contact?.name ?? null} className="grow basis-36 lg:grow-0 lg:basis-auto" />
         <nav aria-label="Main" className="hidden lg:block">
           <ul className="flex items-center gap-lg">
             {services.length > 0 && (

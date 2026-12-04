@@ -14,7 +14,7 @@
 export const SEED_BUSINESS_PROFILE_ID = '00000000-0000-4000-8000-000000000001';
 
 export const seedBusinessProfile = {
-  name: 'Example Junk Removal',
+  name: 'Junk Fleet',
   phone: '617-555-0142',
   email: 'hello@example.com',
   address: '123 Placeholder Street',

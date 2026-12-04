@@ -43,8 +43,8 @@ describe('pageMetadata', () => {
     expect(meta.title).toBe('Contact');
     expect(meta.description).toBe('Fixture description.');
     expect(meta.alternates?.canonical).toBe('http://localhost:3000/contact');
-    expect(meta.openGraph).toMatchObject({ title: 'Contact | Junk Removal', description: 'Fixture description.', url: 'http://localhost:3000/contact', type: 'website' });
-    expect(meta.twitter).toMatchObject({ card: 'summary_large_image', title: 'Contact | Junk Removal' });
+    expect(meta.openGraph).toMatchObject({ title: 'Contact | Junk Fleet', description: 'Fixture description.', url: 'http://localhost:3000/contact', type: 'website' });
+    expect(meta.twitter).toMatchObject({ card: 'summary_large_image', title: 'Contact | Junk Fleet' });
   });
   it('uses the same absolute URL for the canonical link and og:url', () => {
     for (const path of ['/', '/contact', '/services/fixture-a']) {
@@ -82,7 +82,7 @@ describe('serviceMetadata', () => {
     expect(meta.description).toBe('Fixture meta description.');
   });
   it('still has a description without a short description', () => {
-    expect(serviceMetadata({ ...base, shortDescription: null }).description).toBe('Fixture service from Junk Removal. Get a free quote.');
+    expect(serviceMetadata({ ...base, shortDescription: null }).description).toBe('Fixture service from Junk Fleet. Get a free quote.');
   });
 });
 

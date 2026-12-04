@@ -34,6 +34,8 @@ See ARCHITECTURE.md for full detail per item. Check off as implemented.
   - Built on the server from the cached BusinessProfile and active towns; every property omitted when missing, nothing at all without a profile row; safely serialised (2026-12-01)
 - [x] GA4 + conversion events
   - `NEXT_PUBLIC_GA4_MEASUREMENT_ID`: no ID, no script, no request; otherwise gtag.js after interactive. `generate_lead` (service slug + page path) after a server-accepted quote, never for failures or the honeypot; `phone_click` (location + page path) on every `tel:` link. No personal data in any parameter (2026-12-02)
+- [x] Brand and content loading (Junk Fleet)
+  - Name "Junk Fleet" (`BRAND_NAME`, `src/lib/site.ts`), wordmark `junk fleet.`, `jf.` mark with outlined SVGs in `public/brand/`, favicon/apple icon/OG lockup, DESIGN.md "Brand"; `npm run content:apply` (dry run by default, `--apply`, `--confirm-host` for remote hosts, no deletes, leads untouched) with `content/demo.json` and `content/README.md`; a stored demo profile (555-01xx phone, example.com email, placeholder address) keeps every page noindex even with `SEO_ALLOW_INDEXING=true`. Open: the owner's real facts for `content/site.json`; the real domain via `SITE_URL` (2026-12-04)
 
 ## Phase 2 — Local SEO Scale
 - [ ] Extend schema: isIndexable, LocationServicePage

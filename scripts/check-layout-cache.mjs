@@ -99,6 +99,8 @@ try {
   }
   for (const file of ['package.json', 'next.config.js']) cpSync(path.join(ROOT, file), path.join(work, file));
   symlinkSync(path.join(ROOT, 'node_modules'), path.join(work, 'node_modules'), 'dir');
+  // public/ ships with a deployment; the Open Graph image reads public/brand/lockup-light.svg at request time.
+  cpSync(path.join(ROOT, 'public'), path.join(work, 'public'), { recursive: true });
 
   // 2. Start it with the database unreachable.
   const [port, deadDbPort] = await Promise.all([freePort(), freePort()]);

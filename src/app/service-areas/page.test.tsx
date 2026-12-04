@@ -27,7 +27,7 @@ describe('/service-areas', () => {
     expect(metadata.title).toBe('Where we work');
     expect(metadata.description).toEqual(expect.any(String));
     expect(metadata.alternates?.canonical).toBe('http://localhost:3000/service-areas');
-    expect(metadata.openGraph).toMatchObject({ title: 'Where we work | Junk Removal', url: 'http://localhost:3000/service-areas' });
+    expect(metadata.openGraph).toMatchObject({ title: 'Where we work | Junk Fleet', url: 'http://localhost:3000/service-areas' });
   });
 
   it('lists towns with their state, grouped under one h2 per county, after the only h1', async () => {
