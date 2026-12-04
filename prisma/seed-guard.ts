@@ -45,6 +45,22 @@ export function checkSeedEnvironment(env: SeedEnv): SeedGuardResult {
   if (!url) {
     return { ok: false, reason: 'DATABASE_URL is not set. Point it at the local database (see README "Local Postgres").' };
   }
+  return parseConnectionUrl(url, (host) =>
+    (LOCAL_SEED_HOSTS as readonly string[]).includes(host)
+      ? undefined
+      : `DATABASE_URL host is "${host || '(empty)'}". The development seed only runs against ${LOCAL_SEED_HOSTS.join(' or ')}.`,
+  );
+}
+
+/**
+ * The hardened connection-URL rules, shared by the seed guard and the content
+ * loader (prisma/content-cli.ts): no whitespace, control characters or
+ * backslashes, only postgres schemes, no host in the query string, a valid
+ * database name. `checkHost` may reject the host (the seed accepts only local
+ * ones). Returns the validated fields; callers connect with these, never with
+ * the raw URL, and never print the URL.
+ */
+export function parseConnectionUrl(url: string, checkHost?: (host: string) => string | undefined): SeedGuardResult {
   // Whitespace, control characters and backslashes are where the two parsers disagree.
   if (/[\u0000- \u007f\\]/.test(url)) {
     return { ok: false, reason: 'DATABASE_URL contains whitespace, control characters or a backslash.' };
@@ -65,12 +81,8 @@ export function checkSeedEnvironment(env: SeedEnv): SeedGuardResult {
   }
 
   const host = parsed.hostname.toLowerCase();
-  if (!(LOCAL_SEED_HOSTS as readonly string[]).includes(host)) {
-    return {
-      ok: false,
-      reason: `DATABASE_URL host is "${host || '(empty)'}". The development seed only runs against ${LOCAL_SEED_HOSTS.join(' or ')}.`,
-    };
-  }
+  const hostProblem = checkHost?.(host);
+  if (hostProblem) return { ok: false, reason: hostProblem };
 
   let database: string;
   let user: string;

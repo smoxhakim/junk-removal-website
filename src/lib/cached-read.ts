@@ -47,7 +47,7 @@ export const CONTENT_REVALIDATE_SECONDS = 3600;
  * Bump when the shape of any cached result changes (the view types in
  * src/lib/site.ts). A second guard next to the per-build scope below.
  */
-export const CONTENT_SCHEMA_VERSION = 'v2';
+export const CONTENT_SCHEMA_VERSION = 'v3';
 
 /**
  * Key prefix for every cached read: the schema version and the build's cache
